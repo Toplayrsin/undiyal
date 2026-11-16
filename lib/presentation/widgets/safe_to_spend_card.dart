@@ -123,7 +123,7 @@ class SafeToSpendCard extends StatelessWidget {
                   label: AppTranslations.get('how_much_i_have', language),
                   value: CurrencyFormatter.format(metrics.currentCash),
                   color: colors.textPrimary,
-                  icon: FeatherIcons.wallet,
+                  icon: FeatherIcons.creditCard,
                 ),
               ),
               Container(width: 1, height: 36, color: colors.borderSubtle),

@@ -5,11 +5,12 @@ plugins {
 }
 
 android {
-    namespace = "com.untiyal.app"
+    namespace = "in.toplayrs.untiyal"
     compileSdk = 34
     ndkVersion = "27.1.12297006"
 
     compileOptions {
+        coreLibraryDesugaringEnabled true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -19,7 +20,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.untiyal.app"
+        applicationId = "in.toplayrs.untiyal"
         minSdk = 24
         targetSdk = 34
         versionCode = 1

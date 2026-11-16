@@ -21,7 +21,7 @@ class AppTheme {
         onSurface: colors.textPrimary,
       ),
       extensions: const [colors],
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: colors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -97,7 +97,7 @@ class AppTheme {
         onSurface: colors.textPrimary,
       ),
       extensions: const [colors],
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: colors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
