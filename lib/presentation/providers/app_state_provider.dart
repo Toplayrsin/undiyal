@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/utils/date_utils.dart';
 import '../../data/models/loan.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/wishlist_goal.dart';
@@ -13,6 +14,7 @@ class AppState {
   final List<Loan> loans;
   final List<WishlistGoal> wishlistGoals;
   final List<QuickLogPreset> quickPresets;
+  final List<CategoryItem> categories;
   final UserBudgetConfig budgetConfig;
   final String language; // 'en' | 'ta'
   final ThemeMode themeMode;
@@ -23,11 +25,18 @@ class AppState {
     this.loans = const [],
     this.wishlistGoals = const [],
     this.quickPresets = const [],
-    this.budgetConfig = const UserBudgetConfig(),
-    this.language = 'en',
+    this.categories = const [],
+    this.budgetConfig = const UserBudgetConfig(monthlyFixedExpenseTarget: 7000.0),
+    this.language = 'ta',
     this.themeMode = ThemeMode.dark,
     this.isDataLoaded = false,
   });
+
+  List<CategoryItem> get incomeCategories =>
+      categories.where((c) => c.type == TransactionType.income).toList();
+
+  List<CategoryItem> get expenseCategories =>
+      categories.where((c) => c.type == TransactionType.expense).toList();
 
   RunwayMetrics get metrics => RunwayCalculator.calculate(
         transactions: transactions,
@@ -35,11 +44,23 @@ class AppState {
         budgetConfig: budgetConfig,
       );
 
+  List<Loan> get upcomingLoanAlerts {
+    return loans
+        .where((l) => !l.isSettled)
+        .where((l) => AppDateUtils.getDaysRemaining(l.nextPayDate) <= 7)
+        .toList()
+      ..sort((a, b) => AppDateUtils.getDaysRemaining(a.nextPayDate)
+          .compareTo(AppDateUtils.getDaysRemaining(b.nextPayDate)));
+  }
+
+  int get urgentLoanCount => upcomingLoanAlerts.length;
+
   AppState copyWith({
     List<Transaction>? transactions,
     List<Loan>? loans,
     List<WishlistGoal>? wishlistGoals,
     List<QuickLogPreset>? quickPresets,
+    List<CategoryItem>? categories,
     UserBudgetConfig? budgetConfig,
     String? language,
     ThemeMode? themeMode,
@@ -50,6 +71,7 @@ class AppState {
       loans: loans ?? this.loans,
       wishlistGoals: wishlistGoals ?? this.wishlistGoals,
       quickPresets: quickPresets ?? this.quickPresets,
+      categories: categories ?? this.categories,
       budgetConfig: budgetConfig ?? this.budgetConfig,
       language: language ?? this.language,
       themeMode: themeMode ?? this.themeMode,
@@ -70,17 +92,19 @@ class AppStateNotifier extends StateNotifier<AppState> {
     final loans = await _db.getAllLoans();
     final wishlist = await _db.getAllWishlistGoals();
     final presets = await _db.getAllQuickPresets();
+    final categories = await _db.getAllCategories();
 
-    final savedLang = await _db.getSetting('language') ?? 'en';
+    final savedLang = await _db.getSetting('language') ?? 'ta';
     final savedTheme = await _db.getSetting('theme_mode') ?? 'dark';
-    final savedBudgetStr = await _db.getSetting('monthly_fixed_expense_target') ?? '15000';
-    final savedBudget = double.tryParse(savedBudgetStr) ?? 15000.0;
+    final savedBudgetStr = await _db.getSetting('monthly_fixed_expense_target') ?? '7000';
+    final savedBudget = double.tryParse(savedBudgetStr) ?? 7000.0;
 
     state = state.copyWith(
       transactions: transactions,
       loans: loans,
       wishlistGoals: wishlist,
       quickPresets: presets,
+      categories: categories,
       language: savedLang,
       themeMode: savedTheme == 'light' ? ThemeMode.light : ThemeMode.dark,
       budgetConfig: UserBudgetConfig(monthlyFixedExpenseTarget: savedBudget),
@@ -89,6 +113,12 @@ class AppStateNotifier extends StateNotifier<AppState> {
 
     // Sync silent notification triggers
     NotificationService.instance.syncSilentLoanReminders(loans, language: savedLang);
+  }
+
+  // --- Reset All Data ---
+  Future<void> resetAllData() async {
+    await _db.resetAllData();
+    await loadInitialData();
   }
 
   // --- Transactions ---
@@ -134,6 +164,58 @@ class AppStateNotifier extends StateNotifier<AppState> {
     final loans = await _db.getAllLoans();
     state = state.copyWith(loans: loans);
     NotificationService.instance.syncSilentLoanReminders(loans, language: state.language);
+
+    // Also automatically log as a transaction in cashflow ledger like React Native app!
+    final targetLoan = state.loans.firstWhere((l) => l.id == loanId, orElse: () => loans.first);
+    final isLent = targetLoan.type == LoanType.lent;
+    final tx = Transaction(
+      id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+      type: isLent ? TransactionType.income : TransactionType.expense,
+      categoryId: isLent ? 'cat-inc-loan' : 'cat-exp-loan',
+      categoryName: isLent ? 'Loan Received Back' : 'Loan Repaid (Debt)',
+      categoryIcon: 'credit-card',
+      title: isLent
+          ? 'Loan Repayment from ${targetLoan.person}'
+          : 'Loan Repayment to ${targetLoan.person}',
+      amount: amount,
+      date: date,
+      notes: note,
+    );
+    await addTransaction(tx);
+  }
+
+  // --- Categories ---
+  Future<void> addCategory(String type, String name, String icon) async {
+    final txType = TransactionTypeExtension.fromString(type);
+    final newCat = CategoryItem(
+      id: 'cat-$type-${DateTime.now().millisecondsSinceEpoch}',
+      type: txType,
+      name: name.trim(),
+      icon: icon.isEmpty ? 'tag' : icon,
+      isDefault: false,
+    );
+    await _db.insertCategory(newCat);
+    state = state.copyWith(categories: [...state.categories, newCat]);
+  }
+
+  Future<void> deleteCategory(String type, String id) async {
+    await _db.deleteCategory(id);
+    state = state.copyWith(
+      categories: state.categories.where((c) => c.id != id).toList(),
+    );
+  }
+
+  // --- Quick Presets ---
+  Future<void> addQuickLogPreset(QuickLogPreset preset) async {
+    await _db.insertQuickPreset(preset);
+    state = state.copyWith(quickPresets: [...state.quickPresets, preset]);
+  }
+
+  Future<void> deleteQuickLogPreset(String id) async {
+    await _db.deleteQuickPreset(id);
+    state = state.copyWith(
+      quickPresets: state.quickPresets.where((p) => p.id != id).toList(),
+    );
   }
 
   // --- Wishlist ---
@@ -147,6 +229,33 @@ class AppStateNotifier extends StateNotifier<AppState> {
     await _db.updateWishlistGoal(updated);
     state = state.copyWith(
       wishlistGoals: state.wishlistGoals.map((g) => g.id == goal.id ? updated : g).toList(),
+    );
+  }
+
+  Future<void> purchaseWishlistGoal(String id) async {
+    final goal = state.wishlistGoals.firstWhere((g) => g.id == id);
+    // 1. Log transaction
+    final tx = Transaction(
+      id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
+      type: TransactionType.expense,
+      categoryId: 'cat-exp-other',
+      categoryName: 'Personal Spending',
+      categoryIcon: goal.icon ?? 'shopping-bag',
+      title: goal.title,
+      amount: goal.targetAmount,
+      date: AppDateUtils.getTodayDateString(),
+      notes: goal.notes ?? 'Purchased from safe surplus',
+    );
+    await addTransaction(tx);
+
+    // 2. Mark goal as purchased
+    final updated = goal.copyWith(
+      isPurchased: true,
+      purchasedDate: AppDateUtils.getTodayDateString(),
+    );
+    await _db.updateWishlistGoal(updated);
+    state = state.copyWith(
+      wishlistGoals: state.wishlistGoals.map((g) => g.id == id ? updated : g).toList(),
     );
   }
 

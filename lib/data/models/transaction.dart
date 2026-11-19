@@ -1,3 +1,5 @@
+export 'category.dart';
+
 enum TransactionType {
   income,
   expense,
@@ -8,38 +10,6 @@ extension TransactionTypeExtension on TransactionType {
 
   static TransactionType fromString(String val) =>
       val == 'income' ? TransactionType.income : TransactionType.expense;
-}
-
-class CategoryItem {
-  final String id;
-  final TransactionType type;
-  final String name;
-  final String icon; // Feather icon identifier
-  final bool isDefault;
-
-  const CategoryItem({
-    required this.id,
-    required this.type,
-    required this.name,
-    required this.icon,
-    this.isDefault = false,
-  });
-
-  Map<String, dynamic> toMap() => {
-        'id': id,
-        'type': type.key,
-        'name': name,
-        'icon': icon,
-        'isDefault': isDefault ? 1 : 0,
-      };
-
-  factory CategoryItem.fromMap(Map<String, dynamic> map) => CategoryItem(
-        id: map['id'] as String,
-        type: TransactionTypeExtension.fromString(map['type'] as String),
-        name: map['name'] as String,
-        icon: map['icon'] as String,
-        isDefault: (map['isDefault'] as int?) == 1,
-      );
 }
 
 class Transaction {
@@ -104,9 +74,9 @@ class Transaction {
   factory Transaction.fromMap(Map<String, dynamic> map) => Transaction(
         id: map['id'] as String,
         type: TransactionTypeExtension.fromString(map['type'] as String),
-        categoryId: map['categoryId'] as String,
-        categoryName: map['categoryName'] as String,
-        categoryIcon: map['categoryIcon'] as String,
+        categoryId: map['categoryId'] as String? ?? 'general',
+        categoryName: map['categoryName'] as String? ?? 'General',
+        categoryIcon: map['categoryIcon'] as String? ?? 'tag',
         title: map['title'] as String,
         amount: (map['amount'] as num).toDouble(),
         date: map['date'] as String,

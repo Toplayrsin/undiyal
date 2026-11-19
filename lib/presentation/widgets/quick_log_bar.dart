@@ -46,57 +46,54 @@ class QuickLogBar extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 10),
-        SizedBox(
-          height: 48,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: presets.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 8),
-            itemBuilder: (context, index) {
-              final preset = presets[index];
-              final isIncome = preset.type == TransactionType.income;
-
-              return InkWell(
-                onTap: () => onPresetTap(preset),
-                borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-                    border: Border.all(color: colors.borderSubtle, width: 1.0),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final itemWidth = (constraints.maxWidth - 8) / 2;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: presets.map((preset) {
+                final isIncome = preset.type == TransactionType.income;
+                return SizedBox(
+                  width: itemWidth,
+                  child: InkWell(
+                    onTap: () => onPresetTap(preset),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                        border: Border.all(color: colors.borderSubtle, width: 1.0),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            isIncome ? FeatherIcons.plusCircle : FeatherIcons.minusCircle,
+                            size: 13,
+                            color: isIncome ? colors.accent : colors.secondary,
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              '${preset.title} (${CurrencyFormatter.format(preset.amount)})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: colors.textPrimary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        isIncome ? FeatherIcons.plusCircle : FeatherIcons.minusCircle,
-                        size: 14,
-                        color: isIncome ? colors.accent : colors.secondary,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        preset.title,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        CurrencyFormatter.format(preset.amount),
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: isIncome ? colors.accent : colors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
+                );
+              }).toList(),
+            );
+          },
         ),
       ],
     );

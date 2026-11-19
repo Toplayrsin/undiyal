@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/utils/date_utils.dart';
 import '../../data/models/loan.dart';
-import '../../data/models/wishlist_goal.dart';
+import '../../data/models/transaction.dart';
 import '../providers/app_state_provider.dart';
 import '../widgets/app_header.dart';
 import '../widgets/bottom_nav_bar.dart';
@@ -38,7 +37,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _showRecordPaymentModal(Loan loan) {
     final state = ref.read(appStateProvider);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.colors.surfaceElevated,
@@ -57,7 +56,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _showAddLoanModal() {
     final state = ref.read(appStateProvider);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.colors.surfaceElevated,
@@ -73,9 +72,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  void _showAddTransactionModal() {
+  void _showAddTransactionModal({
+    TransactionType type = TransactionType.income,
+    String categoryName = 'Salary / Wages',
+  }) {
     final state = ref.read(appStateProvider);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.colors.surfaceElevated,
@@ -84,6 +86,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       builder: (_) => AddTransactionModal(
         language: state.language,
+        initialType: type,
+        initialCategoryName: categoryName,
+        incomeCategories: state.incomeCategories,
+        expenseCategories: state.expenseCategories,
         onAddTransaction: (tx) {
           ref.read(appStateProvider.notifier).addTransaction(tx);
         },
@@ -93,7 +99,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   void _showSettingsModal() {
     final state = ref.read(appStateProvider);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: context.colors.surfaceElevated,
@@ -104,6 +110,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         currentLanguage: state.language,
         currentThemeMode: state.themeMode,
         currentMonthlyBudget: state.budgetConfig.monthlyFixedExpenseTarget,
+        presets: state.quickPresets,
+        incomeCategories: state.incomeCategories,
+        expenseCategories: state.expenseCategories,
         onLanguageChanged: (lang) {
           ref.read(appStateProvider.notifier).setLanguage(lang);
         },
@@ -113,59 +122,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         onBudgetChanged: (budget) {
           ref.read(appStateProvider.notifier).setMonthlyFixedBudget(budget);
         },
+        onAddPreset: (preset) {
+          ref.read(appStateProvider.notifier).addQuickLogPreset(preset);
+        },
+        onDeletePreset: (id) {
+          ref.read(appStateProvider.notifier).deleteQuickLogPreset(id);
+        },
+        onAddCategory: (type, name, icon) {
+          ref.read(appStateProvider.notifier).addCategory(type, name, icon);
+        },
+        onDeleteCategory: (type, id) {
+          ref.read(appStateProvider.notifier).deleteCategory(type, id);
+        },
+        onResetAllData: () {
+          ref.read(appStateProvider.notifier).resetAllData();
+        },
         onDatabaseRestored: () {
           ref.read(appStateProvider.notifier).loadInitialData();
         },
-      ),
-    );
-  }
-
-  void _showAddWishlistGoalDialog() {
-    final titleController = TextEditingController();
-    final amountController = TextEditingController();
-    final colors = context.colors;
-
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colors.surfaceElevated,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusLg)),
-        title: Text('New Wishlist Goal', style: TextStyle(color: colors.textPrimary, fontSize: 16)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleController,
-              decoration: const InputDecoration(labelText: 'Item Name (e.g. SSD, Helmet)'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Target Amount (₹)', prefixText: '₹ '),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () {
-              final title = titleController.text.trim();
-              final amount = double.tryParse(amountController.text.trim()) ?? 0.0;
-              if (title.isNotEmpty && amount > 0) {
-                final goal = WishlistGoal(
-                  id: 'goal_${DateTime.now().millisecondsSinceEpoch}',
-                  title: title,
-                  targetAmount: amount,
-                );
-                ref.read(appStateProvider.notifier).addWishlistGoal(goal);
-                Navigator.of(ctx).pop();
-              }
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: colors.accent, foregroundColor: AppPalette.mistWhite),
-            child: const Text('Save'),
-          ),
-        ],
       ),
     );
   }
@@ -174,12 +148,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(appStateProvider);
     final colors = context.colors;
-
-    // Check if there is an urgent borrowed loan due today or overdue
-    final hasUrgent = state.loans.any((l) =>
-        l.type == LoanType.borrowed &&
-        !l.isSettled &&
-        AppDateUtils.getDaysRemaining(l.nextPayDate) <= 0);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -204,14 +172,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   OverviewScreen(
                     onRecordLoanPayment: _showRecordPaymentModal,
-                    onAddWishlistGoal: _showAddWishlistGoalDialog,
+                    onNavigateTab: _onTabTapped,
                   ),
                   LoansScreen(
                     onAddLoan: _showAddLoanModal,
                     onRecordPayment: _showRecordPaymentModal,
                   ),
                   FinanceScreen(
-                    onAddTransaction: _showAddTransactionModal,
+                    onAddTransaction: () => _showAddTransactionModal(),
                   ),
                 ],
               ),
@@ -222,7 +190,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       bottomNavigationBar: BottomNavBar(
         currentIndex: _currentIndex,
         language: state.language,
-        hasUrgentLoan: hasUrgent,
+        urgentLoanCount: state.urgentLoanCount,
         onTap: _onTabTapped,
       ),
     );

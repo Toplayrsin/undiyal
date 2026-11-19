@@ -4,6 +4,8 @@ import '../data/models/transaction.dart';
 import '../data/models/quick_preset.dart';
 
 class RunwayMetrics {
+  final double totalIncome;
+  final double totalExpenses;
   final double currentCash; // Have: Sum(Income) - Sum(Expense)
   final double committedDebtDue; // Sum(min(installment, remainingBalance)) for active borrowed loans
   final double monthlyFixedReserve; // User's monthly baseline living needs reserve
@@ -11,6 +13,8 @@ class RunwayMetrics {
   final double totalMoneyLentOut; // Total money lent to others waiting to be repaid
 
   RunwayMetrics({
+    required this.totalIncome,
+    required this.totalExpenses,
     required this.currentCash,
     required this.committedDebtDue,
     required this.monthlyFixedReserve,
@@ -69,6 +73,8 @@ class RunwayCalculator {
     }
 
     return RunwayMetrics(
+      totalIncome: totalIncome,
+      totalExpenses: totalExpense,
       currentCash: currentCash,
       committedDebtDue: committedDebtDue,
       monthlyFixedReserve: budgetConfig.monthlyFixedExpenseTarget,

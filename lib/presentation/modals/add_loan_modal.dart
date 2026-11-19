@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_feather_icons/flutter_feather_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
@@ -24,17 +25,20 @@ class _AddLoanModalState extends State<AddLoanModal> {
   final TextEditingController _personController = TextEditingController();
   final TextEditingController _totalAmountController = TextEditingController();
   final TextEditingController _installmentController = TextEditingController();
+  final TextEditingController _customDaysController = TextEditingController(text: '15');
+  final TextEditingController _dateController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
 
   LoanFrequency _frequency = LoanFrequency.monthly;
-  late String _startDate;
-  late String _nextPayDate;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _startDate = AppDateUtils.getTodayDateString();
-    _nextPayDate = AppDateUtils.computeNextPayDate(_startDate, _frequency);
+    _dateController.text = AppDateUtils.computeNextPayDate(
+      AppDateUtils.getTodayDateString(),
+      LoanFrequency.monthly,
+    );
   }
 
   @override
@@ -42,8 +46,55 @@ class _AddLoanModalState extends State<AddLoanModal> {
     _personController.dispose();
     _totalAmountController.dispose();
     _installmentController.dispose();
+    _customDaysController.dispose();
+    _dateController.dispose();
     _notesController.dispose();
     super.dispose();
+  }
+
+  void _handleQuickDate(int daysAhead) {
+    setState(() {
+      _dateController.text = AppDateUtils.computeNextPayDate(
+        AppDateUtils.getTodayDateString(),
+        LoanFrequency.customDays,
+        customIntervalDays: daysAhead,
+      );
+    });
+  }
+
+  void _handleSave() {
+    final person = _personController.text.trim();
+    final total = double.tryParse(_totalAmountController.text.trim());
+    final installment = double.tryParse(_installmentController.text.trim());
+    final customDays = int.tryParse(_customDaysController.text.trim()) ?? 15;
+    final nextDate = _dateController.text.trim();
+
+    if (person.isEmpty) {
+      setState(() => _error = 'Please enter a person name or purpose');
+      return;
+    }
+    if (total == null || total <= 0) {
+      setState(() => _error = 'Please enter a valid total amount');
+      return;
+    }
+
+    final loan = Loan(
+      id: 'loan-${DateTime.now().millisecondsSinceEpoch}',
+      type: _type,
+      person: person,
+      totalAmount: total,
+      paidAmount: 0.0,
+      frequency: _frequency,
+      customIntervalDays: _frequency == LoanFrequency.customDays ? customDays : null,
+      nextPayDate: nextDate.isNotEmpty ? nextDate : AppDateUtils.getTodayDateString(),
+      startDate: AppDateUtils.getTodayDateString(),
+      installmentAmount: installment,
+      reminderEnabled: true,
+      notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
+    );
+
+    widget.onAddLoan(loan);
+    Navigator.of(context).pop();
   }
 
   @override
@@ -51,202 +102,425 @@ class _AddLoanModalState extends State<AddLoanModal> {
     final colors = context.colors;
     final lang = widget.language;
 
-    return SingleChildScrollView(
+    return Padding(
       padding: EdgeInsets.only(
         left: 20,
         right: 20,
         top: 20,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                AppTranslations.get('add_loan_btn', lang),
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: colors.textPrimary,
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.close, size: 20),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Loan Type Selector (Borrowed vs. Lent)
-          Row(
-            children: [
-              Expanded(
-                child: ChoiceChip(
-                  label: Center(child: Text(AppTranslations.get('borrowed_tab', lang))),
-                  selected: _type == LoanType.borrowed,
-                  selectedColor: colors.accent,
-                  labelStyle: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: _type == LoanType.borrowed ? AppPalette.mistWhite : colors.textPrimary,
-                  ),
-                  onSelected: (_) => setState(() => _type = LoanType.borrowed),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: ChoiceChip(
-                  label: Center(child: Text(AppTranslations.get('lent_tab', lang))),
-                  selected: _type == LoanType.lent,
-                  selectedColor: colors.accent,
-                  labelStyle: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    color: _type == LoanType.lent ? AppPalette.mistWhite : colors.textPrimary,
-                  ),
-                  onSelected: (_) => setState(() => _type = LoanType.lent),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // Person Name
-          TextField(
-            controller: _personController,
-            style: TextStyle(fontSize: 14, color: colors.textPrimary),
-            decoration: InputDecoration(
-              labelText: AppTranslations.get('person_name', lang),
-              hintText: 'e.g. Brother, Bike EMI, Shopkeeper',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusMd)),
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Total Amount & Installment
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _totalAmountController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: colors.textPrimary),
-                  decoration: InputDecoration(
-                    labelText: 'Total Amount (₹)',
-                    prefixText: '₹ ',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusMd)),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                  controller: _installmentController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: colors.textPrimary),
-                  decoration: InputDecoration(
-                    labelText: 'Per Due Date (₹)',
-                    prefixText: '₹ ',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusMd)),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // Frequency Dropdown
-          DropdownButtonFormField<LoanFrequency>(
-            value: _frequency,
-            decoration: InputDecoration(
-              labelText: AppTranslations.get('frequency', lang),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(AppDimensions.radiusMd)),
-            ),
-            dropdownColor: colors.surface,
-            items: const [
-              DropdownMenuItem(value: LoanFrequency.daily, child: Text('Daily')),
-              DropdownMenuItem(value: LoanFrequency.weekly, child: Text('Weekly')),
-              DropdownMenuItem(value: LoanFrequency.monthly, child: Text('Monthly')),
-              DropdownMenuItem(value: LoanFrequency.yearly, child: Text('Yearly')),
-            ],
-            onChanged: (freq) {
-              if (freq != null) {
-                setState(() {
-                  _frequency = freq;
-                  _nextPayDate = AppDateUtils.computeNextPayDate(_startDate, freq);
-                });
-              }
-            },
-          ),
-          const SizedBox(height: 14),
-
-          // Next Due Date Info
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: colors.surfaceSubtle,
-              borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
-            ),
-            child: Row(
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Header
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  AppTranslations.get('next_due_label', lang),
-                  style: TextStyle(fontSize: 12, color: colors.textMuted),
+                Row(
+                  children: [
+                    Icon(FeatherIcons.clock, size: 17, color: colors.accent),
+                    const SizedBox(width: 8),
+                    Text(
+                      AppTranslations.get('modal_add_loan_title', lang),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: colors.textPrimary),
+                    ),
+                  ],
                 ),
-                Text(
-                  AppDateUtils.formatDisplayDate(_nextPayDate),
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: colors.accent),
+                InkWell(
+                  onTap: () => Navigator.of(context).pop(),
+                  borderRadius: BorderRadius.circular(15),
+                  child: Container(
+                    width: 30,
+                    height: 30,
+                    decoration: BoxDecoration(color: colors.surfaceSubtle, shape: BoxShape.circle),
+                    alignment: Alignment.center,
+                    child: Icon(FeatherIcons.x, size: 16, color: colors.textPrimary),
+                  ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 20),
+            const SizedBox(height: 14),
 
-          // Submit CTA
-          SizedBox(
-            width: double.infinity,
-            height: AppDimensions.minTouchTarget,
-            child: ElevatedButton(
-              onPressed: () {
-                final person = _personController.text.trim();
-                final total = double.tryParse(_totalAmountController.text.trim()) ?? 0.0;
-                final installment = double.tryParse(_installmentController.text.trim());
-
-                if (person.isEmpty || total <= 0) return;
-
-                final loan = Loan(
-                  id: 'loan_${DateTime.now().millisecondsSinceEpoch}',
-                  type: _type,
-                  person: person,
-                  totalAmount: total,
-                  paidAmount: 0.0,
-                  frequency: _frequency,
-                  startDate: _startDate,
-                  nextPayDate: _nextPayDate,
-                  installmentAmount: installment,
-                  notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
-                );
-
-                widget.onAddLoan(loan);
-                Navigator.of(context).pop();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: colors.accent,
-                foregroundColor: AppPalette.mistWhite,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+            // Type Switcher
+            Text(
+              AppTranslations.get('modal_loan_type', lang),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.textSecondary),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () => setState(() => _type = LoanType.borrowed),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: _type == LoanType.borrowed ? colors.secondaryDim : colors.surface,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                        border: Border.all(color: _type == LoanType.borrowed ? colors.secondary : colors.border, width: 1),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        AppTranslations.get('loan_type_borrowed_sub', lang),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: _type == LoanType.borrowed ? colors.textPrimary : colors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: InkWell(
+                    onTap: () => setState(() => _type = LoanType.lent),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      decoration: BoxDecoration(
+                        color: _type == LoanType.lent ? colors.accentDim : colors.surface,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                        border: Border.all(color: _type == LoanType.lent ? colors.accent : colors.border, width: 1),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        AppTranslations.get('loan_type_lent_sub', lang),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: _type == LoanType.lent ? colors.textPrimary : colors.textMuted,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // Person / Purpose
+            Text(
+              AppTranslations.get('person_label', lang),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.textSecondary),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                border: Border.all(color: colors.border, width: 1),
               ),
-              child: Text(
-                AppTranslations.get('save', lang),
-                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              child: TextField(
+                controller: _personController,
+                style: TextStyle(fontSize: 13, color: colors.textPrimary),
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  hintText: AppTranslations.get('person_placeholder', lang),
+                  hintStyle: TextStyle(fontSize: 13, color: colors.textMuted),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                ),
+                onChanged: (_) => setState(() => _error = null),
               ),
             ),
+            const SizedBox(height: 12),
+
+            // Amounts Row: Total & Installment
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppTranslations.get('total_amount_label', lang),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.textSecondary),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+                          borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                          border: Border.all(color: colors.border, width: 1),
+                        ),
+                        child: TextField(
+                          controller: _totalAmountController,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          style: TextStyle(fontSize: 13, color: colors.textPrimary),
+                          decoration: InputDecoration(
+                            border: InputBorder.none,
+                            prefixText: '₹ ',
+                            hintText: AppTranslations.get('amount_placeholder', lang),
+                            hintStyle: TextStyle(fontSize: 13, color: colors.textMuted),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          ),
+                          onChanged: (_) => setState(() => _error = null),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppTranslations.get('installment_amount_label', lang),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.textSecondary),
+                      ),
+                      const SizedBox(height: 4),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+                          borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                          border: Border.all(color: colors.border, width: 1),
+                        ),
+                        child: TextField(
+                          controller: _installmentController,
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          style: TextStyle(fontSize: 13, color: colors.textPrimary),
+                          decoration: InputDecoration(
+                            border: InputBorder.none,
+                            prefixText: '₹ ',
+                            hintText: AppTranslations.get('installment_placeholder', lang),
+                            hintStyle: TextStyle(fontSize: 13, color: colors.textMuted),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // Frequency Chips
+            Text(
+              AppTranslations.get('frequency_label', lang),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.textSecondary),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _buildFreqChip(LoanFrequency.daily, AppTranslations.get('freq_daily', lang), colors),
+                _buildFreqChip(LoanFrequency.weekly, AppTranslations.get('freq_weekly', lang), colors),
+                _buildFreqChip(LoanFrequency.monthly, AppTranslations.get('freq_monthly', lang), colors),
+                _buildFreqChip(LoanFrequency.yearly, AppTranslations.get('freq_yearly', lang), colors),
+                _buildFreqChip(LoanFrequency.customDays, AppTranslations.get('custom_days_label', lang), colors),
+              ],
+            ),
+
+            if (_frequency == LoanFrequency.customDays) ...[
+              const SizedBox(height: 8),
+              Container(
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                  border: Border.all(color: colors.border, width: 1),
+                ),
+                child: TextField(
+                  controller: _customDaysController,
+                  keyboardType: TextInputType.number,
+                  style: TextStyle(fontSize: 13, color: colors.textPrimary),
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    hintText: AppTranslations.get('custom_days_placeholder', lang),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+
+            // Next Due Date & Quick Date Buttons
+            Text(
+              AppTranslations.get('next_due_date_label', lang),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.textSecondary),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                border: Border.all(color: colors.border, width: 1),
+              ),
+              child: TextField(
+                controller: _dateController,
+                style: TextStyle(fontSize: 13, color: colors.textPrimary),
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  hintText: 'YYYY-MM-DD',
+                  contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+
+            // Quick Date Buttons
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _handleQuickDate(1),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                        border: Border.all(color: colors.borderSubtle, width: 1),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        AppTranslations.get('quick_tomorrow', lang),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.accent),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _handleQuickDate(7),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                        border: Border.all(color: colors.borderSubtle, width: 1),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        AppTranslations.get('quick_1week', lang),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.accent),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: InkWell(
+                    onTap: () => _handleQuickDate(30),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceSubtle,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                        border: Border.all(color: colors.borderSubtle, width: 1),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        AppTranslations.get('quick_1month', lang),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.accent),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+
+            // Notes
+            Text(
+              AppTranslations.get('notes_label', lang),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.textSecondary),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                border: Border.all(color: colors.border, width: 1),
+              ),
+              child: TextField(
+                controller: _notesController,
+                style: TextStyle(fontSize: 13, color: colors.textPrimary),
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  hintText: AppTranslations.get('notes_placeholder', lang),
+                  hintStyle: TextStyle(fontSize: 13, color: colors.textMuted),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                ),
+              ),
+            ),
+
+            if (_error != null) ...[
+              const SizedBox(height: 6),
+              Text(_error!, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppPalette.destructive)),
+            ],
+            const SizedBox(height: 18),
+
+            // Save CTA
+            InkWell(
+              onTap: _handleSave,
+              borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(
+                  color: colors.accent,
+                  borderRadius: BorderRadius.circular(AppDimensions.radiusMd),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(FeatherIcons.check, size: 15, color: colors.isDark ? colors.background : Colors.white),
+                    const SizedBox(width: 6),
+                    Text(
+                      AppTranslations.get('save_loan_btn', lang),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: colors.isDark ? colors.background : Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFreqChip(LoanFrequency freq, String label, UntiyalThemeColors colors) {
+    final isSelected = _frequency == freq;
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _frequency = freq;
+          _dateController.text = AppDateUtils.computeNextPayDate(
+            AppDateUtils.getTodayDateString(),
+            freq,
+          );
+        });
+      },
+      borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? colors.accentDim : colors.surface,
+          borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+          border: Border.all(color: isSelected ? colors.accent : colors.border, width: 1),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
+            color: isSelected ? colors.textPrimary : colors.textMuted,
           ),
-        ],
+        ),
       ),
     );
   }

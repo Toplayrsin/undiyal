@@ -19,134 +19,172 @@ class SafeToSpendCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isSurplus = metrics.hasSurplus;
 
     return Container(
-      padding: AppDimensions.cardPadding,
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.surface,
+        color: colors.surfaceElevated,
         borderRadius: BorderRadius.circular(AppDimensions.radiusLg),
-        border: Border.all(
-          color: isSurplus ? colors.accent.withOpacity(0.35) : colors.border,
-          width: 1.5,
-        ),
+        border: Border.all(color: colors.border, width: 1),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Eyebrow & Status Pill
+          // Header Row: Eyebrow + Title & Status Badge
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(FeatherIcons.shield, size: 14, color: colors.accent),
-                  const SizedBox(width: 6),
-                  Text(
-                    AppTranslations.get('runway_eyebrow', language),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.0,
-                      color: colors.accent,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(FeatherIcons.shield, size: 11, color: colors.accent),
+                        const SizedBox(width: 5),
+                        Text(
+                          AppTranslations.get('runway_eyebrow', language),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 1.2,
+                            color: colors.accent,
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      AppTranslations.get('safe_to_spend_title', language),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: colors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: isSurplus ? colors.accentDim : colors.overdueBg,
+                  color: colors.accentDim,
                   borderRadius: BorderRadius.circular(AppDimensions.radiusFull),
+                  border: Border.all(color: colors.borderSubtle, width: 1),
                 ),
                 child: Text(
-                  isSurplus
-                      ? AppTranslations.get('available_surplus', language)
-                      : 'Runway Gap',
+                  AppTranslations.get('available_surplus', language),
                   style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: isSurplus ? colors.accent : AppPalette.destructive,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: colors.accent,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
 
-          // Title
-          Text(
-            AppTranslations.get('safe_to_spend_title', language),
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: colors.textSecondary,
+          // Big Amount Hero
+          Padding(
+            padding: const EdgeInsets.only(top: 8, bottom: 4),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  '₹',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  CurrencyFormatter.formatNumber(metrics.safeToSpend.round()),
+                  style: TextStyle(
+                    fontSize: 34,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.5,
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 4),
 
-          // Big Hero Figure
+          // Explanation Text
           Text(
-            CurrencyFormatter.format(metrics.safeToSpend),
-            style: TextStyle(
-              fontSize: 34,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.5,
-              color: isSurplus ? colors.accent : colors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 6),
-
-          // Calming Reassuring Message
-          Text(
-            isSurplus
-                ? AppTranslations.get('safe_surplus_msg', language)
-                : AppTranslations.get('safe_deficit_msg', language),
+            AppTranslations.get('safe_to_spend_desc', language),
             style: TextStyle(
               fontSize: 12,
-              fontWeight: FontWeight.w400,
-              height: 1.4,
+              height: 1.5,
               color: colors.textMuted,
             ),
           ),
-          const SizedBox(height: 18),
-
-          Divider(color: colors.borderSubtle),
           const SizedBox(height: 14),
 
-          // Have vs. Need 3-Column Breakdown
-          Row(
-            children: [
-              // Have
-              Expanded(
-                child: _MetricColumn(
-                  label: AppTranslations.get('how_much_i_have', language),
-                  value: CurrencyFormatter.format(metrics.currentCash),
-                  color: colors.textPrimary,
-                  icon: FeatherIcons.creditCard,
-                ),
+          // 2x2 Stress-Free Breakdown Grid: Cash in hand, Loan commitments, Living reserve, Money lent out
+          Container(
+            padding: const EdgeInsets.only(top: 10),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: colors.borderSubtle, width: 1),
               ),
-              Container(width: 1, height: 36, color: colors.borderSubtle),
-              // Loan dues
-              Expanded(
-                child: _MetricColumn(
-                  label: AppTranslations.get('committed_debt_due', language),
-                  value: CurrencyFormatter.format(metrics.committedDebtDue),
-                  color: colors.textSecondary,
-                  icon: FeatherIcons.calendar,
+            ),
+            child: Row(
+              children: [
+                // Col 1: Cash in hand & Living Needs Reserve
+                Expanded(
+                  child: Column(
+                    children: [
+                      _GridItem(
+                        icon: FeatherIcons.dollarSign,
+                        iconColor: colors.textSecondary,
+                        label: AppTranslations.get('how_much_i_have', language),
+                        value: '₹${CurrencyFormatter.formatNumber(metrics.currentCash.round())}',
+                        valueColor: colors.textPrimary,
+                      ),
+                      const SizedBox(height: 8),
+                      _GridItem(
+                        icon: FeatherIcons.home,
+                        iconColor: colors.textSecondary,
+                        label: AppTranslations.get('fixed_home_reserve', language),
+                        value: '-₹${CurrencyFormatter.formatNumber(metrics.monthlyFixedReserve.round())}',
+                        valueColor: colors.textPrimary,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Container(width: 1, height: 36, color: colors.borderSubtle),
-              // Living Reserve
-              Expanded(
-                child: _MetricColumn(
-                  label: AppTranslations.get('fixed_home_reserve', language),
-                  value: CurrencyFormatter.format(metrics.monthlyFixedReserve),
-                  color: colors.textSecondary,
-                  icon: FeatherIcons.home,
+                const SizedBox(width: 8),
+                // Col 2: Committed Loan Dues & Money Lent Out
+                Expanded(
+                  child: Column(
+                    children: [
+                      _GridItem(
+                        icon: FeatherIcons.clock,
+                        iconColor: colors.secondary,
+                        label: AppTranslations.get('committed_debt_due', language),
+                        value: '-₹${CurrencyFormatter.formatNumber(metrics.committedDebtDue.round())}',
+                        valueColor: colors.secondary,
+                      ),
+                      const SizedBox(height: 8),
+                      _GridItem(
+                        icon: FeatherIcons.arrowUpRight,
+                        iconColor: colors.accent,
+                        label: AppTranslations.get('money_lent_out', language),
+                        value: '+₹${CurrencyFormatter.formatNumber(metrics.totalMoneyLentOut.round())}',
+                        valueColor: colors.accent,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -154,30 +192,41 @@ class SafeToSpendCard extends StatelessWidget {
   }
 }
 
-class _MetricColumn extends StatelessWidget {
+class _GridItem extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
   final String label;
   final String value;
-  final Color color;
-  final IconData icon;
+  final Color valueColor;
 
-  const _MetricColumn({
+  const _GridItem({
+    required this.icon,
+    required this.iconColor,
     required this.label,
     required this.value,
-    required this.color,
-    required this.icon,
+    required this.valueColor,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 64),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: colors.surfaceSubtle,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+        border: Border.all(color: colors.borderSubtle, width: 1),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             children: [
-              Icon(icon, size: 12, color: colors.textFaint),
+              Icon(icon, size: 11, color: iconColor),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
@@ -186,8 +235,8 @@ class _MetricColumn extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 10,
-                    fontWeight: FontWeight.w500,
-                    color: colors.textFaint,
+                    fontWeight: FontWeight.w600,
+                    color: colors.textMuted,
                   ),
                 ),
               ),
@@ -200,8 +249,8 @@ class _MetricColumn extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: color,
+              fontWeight: FontWeight.w800,
+              color: valueColor,
             ),
           ),
         ],

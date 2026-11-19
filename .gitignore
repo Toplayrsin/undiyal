@@ -36,6 +36,8 @@ app.*.map.json
 
 # Android
 **/android/.gradle/
+**/android/.kotlin/
+.kotlin/
 **/android/local.properties
 **/android/captures/
 **/android/build/
@@ -49,6 +51,8 @@ app.*.map.json
 **/android/key.properties
 *.jks
 *.keystore
+*.apk
+*.aab
 
 # iOS / macOS
 **/ios/**/*.mode1v3
@@ -83,4 +87,6 @@ app.*.map.json
 *.db
 *.db-wal
 *.db-shm
+*.db-journal
 *.sqlite
+*.sqlite3

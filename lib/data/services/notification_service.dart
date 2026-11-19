@@ -31,7 +31,7 @@ class NotificationService {
     await _plugin.initialize(initSettings);
 
     // Register low-importance silent notification channel on Android
-    final androidChannel = const AndroidNotificationChannel(
+    const androidChannel = AndroidNotificationChannel(
       'loan_due_silent',
       'Silent Loan Due Reminders',
       description: 'Gentle midnight due date reminders without audio alarms or vibration',
