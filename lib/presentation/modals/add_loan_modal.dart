@@ -24,12 +24,14 @@ class _AddLoanModalState extends State<AddLoanModal> {
   LoanType _type = LoanType.borrowed;
   final TextEditingController _personController = TextEditingController();
   final TextEditingController _totalAmountController = TextEditingController();
+  final TextEditingController _paidBeforeController = TextEditingController();
   final TextEditingController _installmentController = TextEditingController();
   final TextEditingController _customDaysController = TextEditingController(text: '15');
   final TextEditingController _dateController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
 
   LoanFrequency _frequency = LoanFrequency.monthly;
+  bool _isInterestOnly = false;
   String? _error;
 
   @override
@@ -45,6 +47,7 @@ class _AddLoanModalState extends State<AddLoanModal> {
   void dispose() {
     _personController.dispose();
     _totalAmountController.dispose();
+    _paidBeforeController.dispose();
     _installmentController.dispose();
     _customDaysController.dispose();
     _dateController.dispose();
@@ -65,6 +68,7 @@ class _AddLoanModalState extends State<AddLoanModal> {
   void _handleSave() {
     final person = _personController.text.trim();
     final total = double.tryParse(_totalAmountController.text.trim());
+    final paidBefore = double.tryParse(_paidBeforeController.text.trim()) ?? 0.0;
     final installment = double.tryParse(_installmentController.text.trim());
     final customDays = int.tryParse(_customDaysController.text.trim()) ?? 15;
     final nextDate = _dateController.text.trim();
@@ -77,19 +81,26 @@ class _AddLoanModalState extends State<AddLoanModal> {
       setState(() => _error = 'Please enter a valid total amount');
       return;
     }
+    if (paidBefore < 0 || paidBefore > total) {
+      setState(() => _error = 'Already paid amount must be between ₹0 and total amount');
+      return;
+    }
 
     final loan = Loan(
       id: 'loan-${DateTime.now().millisecondsSinceEpoch}',
       type: _type,
       person: person,
       totalAmount: total,
-      paidAmount: 0.0,
+      paidAmount: paidBefore,
+      paidBeforeApp: paidBefore,
+      isInterestOnly: _isInterestOnly,
       frequency: _frequency,
       customIntervalDays: _frequency == LoanFrequency.customDays ? customDays : null,
       nextPayDate: nextDate.isNotEmpty ? nextDate : AppDateUtils.getTodayDateString(),
       startDate: AppDateUtils.getTodayDateString(),
       installmentAmount: installment,
       reminderEnabled: true,
+      status: paidBefore >= total ? 'settled' : 'active',
       notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
     );
 
@@ -269,7 +280,9 @@ class _AddLoanModalState extends State<AddLoanModal> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppTranslations.get('installment_amount_label', lang),
+                        _isInterestOnly
+                            ? AppTranslations.get('interest_amount_label', lang)
+                            : AppTranslations.get('installment_amount_label', lang),
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.textSecondary),
                       ),
                       const SizedBox(height: 4),
@@ -296,6 +309,100 @@ class _AddLoanModalState extends State<AddLoanModal> {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 12),
+
+            // Repayment Mode (Principal + EMI vs Interest Only)
+            Text(
+              AppTranslations.get('repayment_mode_label', lang),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.textSecondary),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () => setState(() => _isInterestOnly = false),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: !_isInterestOnly ? colors.accentDim : colors.surface,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                        border: Border.all(color: !_isInterestOnly ? colors.accent : colors.border, width: 1),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        AppTranslations.get('mode_principal_emi', lang),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: !_isInterestOnly ? colors.accent : colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: InkWell(
+                    onTap: () => setState(() => _isInterestOnly = true),
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: _isInterestOnly ? colors.secondaryDim : colors.surface,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                        border: Border.all(color: _isInterestOnly ? colors.secondary : colors.border, width: 1),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        AppTranslations.get('mode_interest_only', lang),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: _isInterestOnly ? colors.secondary : colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (_isInterestOnly) ...[
+              const SizedBox(height: 4),
+              Text(
+                AppTranslations.get('interest_only_hint', lang),
+                style: TextStyle(fontSize: 11, color: colors.textMuted),
+              ),
+            ],
+            const SizedBox(height: 12),
+
+            // Already Paid Before App (Optional)
+            Text(
+              AppTranslations.get('paid_before_app_label', lang),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.textSecondary),
+            ),
+            const SizedBox(height: 4),
+            Container(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                border: Border.all(color: colors.border, width: 1),
+              ),
+              child: TextField(
+                controller: _paidBeforeController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                style: TextStyle(fontSize: 13, color: colors.textPrimary),
+                decoration: InputDecoration(
+                  border: InputBorder.none,
+                  prefixText: '₹ ',
+                  hintText: AppTranslations.get('paid_before_app_placeholder', lang),
+                  hintStyle: TextStyle(fontSize: 13, color: colors.textMuted),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                ),
+                onChanged: (_) => setState(() => _error = null),
+              ),
             ),
             const SizedBox(height: 12),
 

@@ -10,7 +10,7 @@ import '../../l10n/app_translations.dart';
 class RecordPaymentModal extends StatefulWidget {
   final Loan loan;
   final String language;
-  final void Function(double amount, String date, String? note) onRecord;
+  final void Function(double amount, String date, String? note, bool isPrincipalPayment) onRecord;
 
   const RecordPaymentModal({
     super.key,
@@ -27,11 +27,13 @@ class _RecordPaymentModalState extends State<RecordPaymentModal> {
   late final TextEditingController _amountController;
   final TextEditingController _noteController = TextEditingController();
   late String _date;
+  late bool _isPrincipalPayment;
   String? _error;
 
   @override
   void initState() {
     super.initState();
+    _isPrincipalPayment = !widget.loan.isInterestOnly;
     final defaultAmount = widget.loan.installmentAmount ?? widget.loan.remainingBalance;
     _amountController = TextEditingController(text: defaultAmount.toStringAsFixed(0));
     _date = AppDateUtils.getTodayDateString();
@@ -54,6 +56,7 @@ class _RecordPaymentModalState extends State<RecordPaymentModal> {
       amount,
       _date,
       _noteController.text.trim().isEmpty ? null : _noteController.text.trim(),
+      _isPrincipalPayment,
     );
     Navigator.of(context).pop();
   }
@@ -107,6 +110,85 @@ class _RecordPaymentModalState extends State<RecordPaymentModal> {
             style: TextStyle(fontSize: 12, color: colors.textMuted),
           ),
           const SizedBox(height: 14),
+
+          if (widget.loan.isInterestOnly) ...[
+            Text(
+              AppTranslations.get('payment_applies_to_label', lang),
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.textSecondary),
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        _isPrincipalPayment = false;
+                        final interestAmt = widget.loan.installmentAmount ?? 0;
+                        if (interestAmt > 0) {
+                          _amountController.text = interestAmt.toStringAsFixed(0);
+                        }
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      decoration: BoxDecoration(
+                        color: !_isPrincipalPayment ? colors.secondaryDim : colors.surface,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                        border: Border.all(
+                          color: !_isPrincipalPayment ? colors.secondary : colors.border,
+                          width: 1,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        AppTranslations.get('interest_payment_option', lang),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: !_isPrincipalPayment ? colors.secondary : colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        _isPrincipalPayment = true;
+                        _amountController.text = widget.loan.remainingBalance.toStringAsFixed(0);
+                      });
+                    },
+                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      decoration: BoxDecoration(
+                        color: _isPrincipalPayment ? colors.accentDim : colors.surface,
+                        borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                        border: Border.all(
+                          color: _isPrincipalPayment ? colors.accent : colors.border,
+                          width: 1,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        AppTranslations.get('principal_payment_option', lang),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: _isPrincipalPayment ? colors.accent : colors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
 
           // Amount Input
           Text(

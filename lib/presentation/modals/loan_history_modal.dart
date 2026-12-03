@@ -137,6 +137,33 @@ class LoanHistoryModal extends StatelessWidget {
               ],
             ),
           ),
+          if (loan.paidBeforeApp > 0 || loan.isInterestOnly) ...[
+            const SizedBox(height: 8),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: colors.surfaceSubtle,
+                borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+              ),
+              child: Wrap(
+                spacing: 14,
+                runSpacing: 4,
+                children: [
+                  if (loan.paidBeforeApp > 0)
+                    Text(
+                      '${AppTranslations.get('paid_before_app_short', lang)}: ₹${CurrencyFormatter.formatNumber(loan.paidBeforeApp.round())}',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.textSecondary),
+                    ),
+                  if (loan.isInterestOnly)
+                    Text(
+                      '${AppTranslations.get('interest_paid_label', lang)}: ₹${CurrencyFormatter.formatNumber(loan.totalInterestPaid.round())}',
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: colors.secondary),
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
 
           // Record Installment CTA if active
@@ -205,9 +232,27 @@ class LoanHistoryModal extends StatelessWidget {
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  AppDateUtils.formatFriendlyDate(p.date),
-                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                                Row(
+                                  children: [
+                                    Text(
+                                      AppDateUtils.formatFriendlyDate(p.date),
+                                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: colors.textPrimary),
+                                    ),
+                                    if (p.isInterest) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                                        decoration: BoxDecoration(
+                                          color: colors.secondaryDim,
+                                          borderRadius: BorderRadius.circular(AppDimensions.radiusXs),
+                                        ),
+                                        child: Text(
+                                          AppTranslations.get('interest_payment_option', lang),
+                                          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: colors.secondary),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                                 if (p.note != null && p.note!.isNotEmpty)
                                   Text(p.note!, style: TextStyle(fontSize: 11, color: colors.textMuted)),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/utils/date_utils.dart';
 import '../../data/models/loan.dart';
+import '../../data/models/living_need.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/wishlist_goal.dart';
 import '../../data/models/quick_preset.dart';
@@ -15,6 +16,7 @@ class AppState {
   final List<WishlistGoal> wishlistGoals;
   final List<QuickLogPreset> quickPresets;
   final List<CategoryItem> categories;
+  final List<LivingNeedItem> livingNeeds;
   final UserBudgetConfig budgetConfig;
   final String language; // 'en' | 'ta'
   final ThemeMode themeMode;
@@ -26,7 +28,8 @@ class AppState {
     this.wishlistGoals = const [],
     this.quickPresets = const [],
     this.categories = const [],
-    this.budgetConfig = const UserBudgetConfig(monthlyFixedExpenseTarget: 7000.0),
+    this.livingNeeds = const [],
+    this.budgetConfig = const UserBudgetConfig(monthlyFixedExpenseTarget: 0.0),
     this.language = 'ta',
     this.themeMode = ThemeMode.dark,
     this.isDataLoaded = false,
@@ -42,6 +45,7 @@ class AppState {
         transactions: transactions,
         loans: loans,
         budgetConfig: budgetConfig,
+        livingNeeds: livingNeeds,
       );
 
   List<Loan> get upcomingLoanAlerts {
@@ -61,6 +65,7 @@ class AppState {
     List<WishlistGoal>? wishlistGoals,
     List<QuickLogPreset>? quickPresets,
     List<CategoryItem>? categories,
+    List<LivingNeedItem>? livingNeeds,
     UserBudgetConfig? budgetConfig,
     String? language,
     ThemeMode? themeMode,
@@ -72,6 +77,7 @@ class AppState {
       wishlistGoals: wishlistGoals ?? this.wishlistGoals,
       quickPresets: quickPresets ?? this.quickPresets,
       categories: categories ?? this.categories,
+      livingNeeds: livingNeeds ?? this.livingNeeds,
       budgetConfig: budgetConfig ?? this.budgetConfig,
       language: language ?? this.language,
       themeMode: themeMode ?? this.themeMode,
@@ -93,11 +99,12 @@ class AppStateNotifier extends StateNotifier<AppState> {
     final wishlist = await _db.getAllWishlistGoals();
     final presets = await _db.getAllQuickPresets();
     final categories = await _db.getAllCategories();
+    final livingNeeds = await _db.getAllLivingNeeds();
 
     final savedLang = await _db.getSetting('language') ?? 'ta';
     final savedTheme = await _db.getSetting('theme_mode') ?? 'dark';
-    final savedBudgetStr = await _db.getSetting('monthly_fixed_expense_target') ?? '7000';
-    final savedBudget = double.tryParse(savedBudgetStr) ?? 7000.0;
+    final savedBudgetStr = await _db.getSetting('monthly_fixed_expense_target') ?? '0';
+    final savedBudget = double.tryParse(savedBudgetStr) ?? 0.0;
 
     state = state.copyWith(
       transactions: transactions,
@@ -105,6 +112,7 @@ class AppStateNotifier extends StateNotifier<AppState> {
       wishlistGoals: wishlist,
       quickPresets: presets,
       categories: categories,
+      livingNeeds: livingNeeds,
       language: savedLang,
       themeMode: savedTheme == 'light' ? ThemeMode.light : ThemeMode.dark,
       budgetConfig: UserBudgetConfig(monthlyFixedExpenseTarget: savedBudget),
@@ -158,8 +166,20 @@ class AppStateNotifier extends StateNotifier<AppState> {
     NotificationService.instance.syncSilentLoanReminders(updatedLoans, language: state.language);
   }
 
-  Future<void> recordPayment(String loanId, double amount, String date, String? note) async {
-    await _db.recordPayment(loanId, amount, date, note);
+  Future<void> recordPayment(
+    String loanId,
+    double amount,
+    String date,
+    String? note, {
+    bool isPrincipalPayment = true,
+  }) async {
+    await _db.recordPayment(
+      loanId,
+      amount,
+      date,
+      note,
+      isPrincipalPayment: isPrincipalPayment,
+    );
     // Reload loans to refresh calculations
     final loans = await _db.getAllLoans();
     state = state.copyWith(loans: loans);
@@ -168,20 +188,49 @@ class AppStateNotifier extends StateNotifier<AppState> {
     // Also automatically log as a transaction in cashflow ledger like React Native app!
     final targetLoan = state.loans.firstWhere((l) => l.id == loanId, orElse: () => loans.first);
     final isLent = targetLoan.type == LoanType.lent;
+    final String title;
+    if (!isPrincipalPayment) {
+      title = isLent
+          ? 'Interest Received from ${targetLoan.person}'
+          : 'Interest Paid to ${targetLoan.person}';
+    } else {
+      title = isLent
+          ? 'Loan Repayment from ${targetLoan.person}'
+          : 'Loan Repayment to ${targetLoan.person}';
+    }
+
     final tx = Transaction(
       id: 'tx_${DateTime.now().millisecondsSinceEpoch}',
       type: isLent ? TransactionType.income : TransactionType.expense,
       categoryId: isLent ? 'cat-inc-loan' : 'cat-exp-loan',
       categoryName: isLent ? 'Loan Received Back' : 'Loan Repaid (Debt)',
       categoryIcon: 'credit-card',
-      title: isLent
-          ? 'Loan Repayment from ${targetLoan.person}'
-          : 'Loan Repayment to ${targetLoan.person}',
+      title: title,
       amount: amount,
       date: date,
       notes: note,
     );
     await addTransaction(tx);
+  }
+
+  // --- Living Needs (Cyclic Essentials) ---
+  Future<void> addLivingNeed(LivingNeedItem item) async {
+    await _db.insertLivingNeed(item);
+    state = state.copyWith(livingNeeds: [...state.livingNeeds, item]);
+  }
+
+  Future<void> updateLivingNeed(LivingNeedItem item) async {
+    await _db.updateLivingNeed(item);
+    state = state.copyWith(
+      livingNeeds: state.livingNeeds.map((n) => n.id == item.id ? item : n).toList(),
+    );
+  }
+
+  Future<void> deleteLivingNeed(String id) async {
+    await _db.deleteLivingNeed(id);
+    state = state.copyWith(
+      livingNeeds: state.livingNeeds.where((n) => n.id != id).toList(),
+    );
   }
 
   // --- Categories ---

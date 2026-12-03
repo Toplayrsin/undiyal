@@ -1,5 +1,6 @@
 import 'dart:math';
 import '../data/models/loan.dart';
+import '../data/models/living_need.dart';
 import '../data/models/transaction.dart';
 import '../data/models/quick_preset.dart';
 
@@ -42,6 +43,7 @@ class RunwayCalculator {
     required List<Transaction> transactions,
     required List<Loan> loans,
     required UserBudgetConfig budgetConfig,
+    List<LivingNeedItem> livingNeeds = const [],
   }) {
     // 1. Calculate Current Cash (Have)
     double totalIncome = 0;
@@ -72,12 +74,16 @@ class RunwayCalculator {
       }
     }
 
+    final livingNeedsReserve = livingNeeds.isNotEmpty
+        ? livingNeeds.fold(0.0, (sum, item) => sum + item.monthlyReserve)
+        : budgetConfig.monthlyFixedExpenseTarget;
+
     return RunwayMetrics(
       totalIncome: totalIncome,
       totalExpenses: totalExpense,
       currentCash: currentCash,
       committedDebtDue: committedDebtDue,
-      monthlyFixedReserve: budgetConfig.monthlyFixedExpenseTarget,
+      monthlyFixedReserve: livingNeedsReserve,
       totalPendingBorrowedDebt: totalPendingBorrowedDebt,
       totalMoneyLentOut: totalMoneyLentOut,
     );

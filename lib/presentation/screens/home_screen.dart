@@ -47,8 +47,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       builder: (_) => RecordPaymentModal(
         loan: loan,
         language: state.language,
-        onRecord: (amount, date, note) {
-          ref.read(appStateProvider.notifier).recordPayment(loan.id, amount, date, note);
+        onRecord: (amount, date, note, isPrincipalPayment) {
+          ref.read(appStateProvider.notifier).recordPayment(
+                loan.id,
+                amount,
+                date,
+                note,
+                isPrincipalPayment: isPrincipalPayment,
+              );
         },
       ),
     );
@@ -98,7 +104,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _showSettingsModal() {
-    final state = ref.read(appStateProvider);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -106,41 +111,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
       ),
-      builder: (_) => SettingsModal(
-        currentLanguage: state.language,
-        currentThemeMode: state.themeMode,
-        currentMonthlyBudget: state.budgetConfig.monthlyFixedExpenseTarget,
-        presets: state.quickPresets,
-        incomeCategories: state.incomeCategories,
-        expenseCategories: state.expenseCategories,
-        onLanguageChanged: (lang) {
-          ref.read(appStateProvider.notifier).setLanguage(lang);
-        },
-        onToggleTheme: () {
-          ref.read(appStateProvider.notifier).toggleThemeMode();
-        },
-        onBudgetChanged: (budget) {
-          ref.read(appStateProvider.notifier).setMonthlyFixedBudget(budget);
-        },
-        onAddPreset: (preset) {
-          ref.read(appStateProvider.notifier).addQuickLogPreset(preset);
-        },
-        onDeletePreset: (id) {
-          ref.read(appStateProvider.notifier).deleteQuickLogPreset(id);
-        },
-        onAddCategory: (type, name, icon) {
-          ref.read(appStateProvider.notifier).addCategory(type, name, icon);
-        },
-        onDeleteCategory: (type, id) {
-          ref.read(appStateProvider.notifier).deleteCategory(type, id);
-        },
-        onResetAllData: () {
-          ref.read(appStateProvider.notifier).resetAllData();
-        },
-        onDatabaseRestored: () {
-          ref.read(appStateProvider.notifier).loadInitialData();
-        },
-      ),
+      builder: (_) => const SettingsModal(),
     );
   }
 

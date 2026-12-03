@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart' hide Transaction;
 import 'package:path/path.dart' as p;
 import '../models/loan.dart';
+import '../models/living_need.dart';
 import '../models/transaction.dart';
 import '../models/wishlist_goal.dart';
 import '../models/quick_preset.dart';
@@ -24,7 +25,7 @@ class AppDatabase {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onConfigure: (db) async {
         await db.execute('PRAGMA journal_mode = WAL;');
         await db.execute('PRAGMA foreign_keys = ON;');
@@ -32,6 +33,20 @@ class AppDatabase {
       onCreate: (db, version) async {
         await _createTables(db);
         await seedInitialData(db);
+      },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        await _createTables(db);
+        if (oldVersion < 2) {
+          try {
+            await db.execute('ALTER TABLE loans ADD COLUMN paidBeforeApp REAL NOT NULL DEFAULT 0');
+          } catch (_) {}
+          try {
+            await db.execute('ALTER TABLE loans ADD COLUMN isInterestOnly INTEGER NOT NULL DEFAULT 0');
+          } catch (_) {}
+          try {
+            await db.execute("ALTER TABLE loan_payments ADD COLUMN paymentType TEXT NOT NULL DEFAULT 'principal'");
+          } catch (_) {}
+        }
       },
       onOpen: (db) async {
         await _createTables(db);
@@ -47,6 +62,8 @@ class AppDatabase {
         person TEXT NOT NULL,
         totalAmount REAL NOT NULL,
         paidAmount REAL NOT NULL DEFAULT 0,
+        paidBeforeApp REAL NOT NULL DEFAULT 0,
+        isInterestOnly INTEGER NOT NULL DEFAULT 0,
         frequency TEXT NOT NULL,
         customIntervalDays INTEGER,
         nextPayDate TEXT NOT NULL,
@@ -65,7 +82,18 @@ class AppDatabase {
         amount REAL NOT NULL,
         date TEXT NOT NULL,
         note TEXT,
+        paymentType TEXT NOT NULL DEFAULT 'principal',
         FOREIGN KEY (loanId) REFERENCES loans (id) ON DELETE CASCADE
+      );
+    ''');
+
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS living_needs (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        amount REAL NOT NULL,
+        cycleDays INTEGER NOT NULL DEFAULT 30,
+        lastPaidDate TEXT
       );
     ''');
 
@@ -126,8 +154,6 @@ class AppDatabase {
   }
 
   Future<void> seedInitialData(Database db) async {
-    final today = AppDateUtils.getTodayDateString();
-
     // 1. Categories
     final defaultCategories = [
       {'id': 'cat-inc-salary', 'type': 'income', 'name': 'Salary / Wages', 'icon': 'briefcase', 'isDefault': 1},
@@ -193,175 +219,11 @@ class AppDatabase {
       await db.insert('quick_presets', p, conflictAlgorithm: ConflictAlgorithm.replace);
     }
 
-    // 3. Wishlist Goals
-    final defaultWishlist = [
-      {
-        'id': 'wish-powerbank',
-        'title': 'Powerbank 20000mAh',
-        'targetAmount': 1500.0,
-        'icon': 'battery-charging',
-        'notes': 'Fast charge for work & travel',
-        'isPurchased': 0,
-        'purchasedDate': null,
-      },
-      {
-        'id': 'wish-holder',
-        'title': 'Mobile Bike Holder',
-        'targetAmount': 450.0,
-        'icon': 'smartphone',
-        'notes': 'Shockproof mount for navigation',
-        'isPurchased': 0,
-        'purchasedDate': null,
-      },
-      {
-        'id': 'wish-ssd',
-        'title': 'External SSD 1TB',
-        'targetAmount': 4500.0,
-        'icon': 'hard-drive',
-        'notes': 'High speed backup storage',
-        'isPurchased': 0,
-        'purchasedDate': null,
-      },
-      {
-        'id': 'wish-glass',
-        'title': 'Tempered Glass Guard',
-        'targetAmount': 150.0,
-        'icon': 'shield',
-        'notes': 'Screen protection',
-        'isPurchased': 0,
-        'purchasedDate': null,
-      },
-    ];
-
-    for (final w in defaultWishlist) {
-      await db.insert('wishlist_goals', w, conflictAlgorithm: ConflictAlgorithm.replace);
-    }
-
-    // 4. Initial Transactions
-    final initialTxs = [
-      {
-        'id': 'tx-1',
-        'type': 'income',
-        'categoryId': 'cat-inc-salary',
-        'categoryName': 'Salary / Wages',
-        'categoryIcon': 'briefcase',
-        'title': 'Monthly Wages & Advance',
-        'amount': 18500.0,
-        'date': today,
-        'notes': 'Primary monthly earnings',
-      },
-      {
-        'id': 'tx-2',
-        'type': 'expense',
-        'categoryId': 'cat-exp-food',
-        'categoryName': 'Food & Groceries',
-        'categoryIcon': 'shopping-cart',
-        'title': 'Weekly Vegetables & Provisions',
-        'amount': 680.0,
-        'date': today,
-        'notes': 'Household food supply',
-      },
-      {
-        'id': 'tx-3',
-        'type': 'income',
-        'categoryId': 'cat-inc-freelance',
-        'categoryName': 'Side Gigs & Freelance',
-        'categoryIcon': 'trending-up',
-        'title': 'Part-time Weekend Shift',
-        'amount': 1200.0,
-        'date': today,
-        'notes': 'Freelance consultation & services',
-      },
-      {
-        'id': 'tx-4',
-        'type': 'expense',
-        'categoryId': 'cat-exp-travel',
-        'categoryName': 'Transport & Commute',
-        'categoryIcon': 'compass',
-        'title': 'Commute & Travel Fuel',
-        'amount': 250.0,
-        'date': today,
-        'notes': 'Daily travel fuel',
-      },
-    ];
-
-    for (final tx in initialTxs) {
-      await db.insert('transactions', tx, conflictAlgorithm: ConflictAlgorithm.replace);
-    }
-
-    // 5. Initial Loans
-    final loan1Date = AppDateUtils.computeNextPayDate(today, LoanFrequency.customDays, customIntervalDays: 3);
-    final loan2Date = AppDateUtils.computeNextPayDate(today, LoanFrequency.customDays, customIntervalDays: 8);
-
-    await db.insert('loans', {
-      'id': 'loan-1',
-      'type': 'borrowed',
-      'person': 'Friend Rahul (Emergency Help)',
-      'totalAmount': 4000.0,
-      'paidAmount': 2000.0,
-      'frequency': 'monthly',
-      'customIntervalDays': null,
-      'nextPayDate': loan1Date,
-      'startDate': '2026-10-15',
-      'installmentAmount': 1000.0,
-      'reminderEnabled': 1,
-      'status': 'active',
-      'notes': 'Scheduled ₹1,000 monthly until completed',
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
-
-    await db.insert('loan_payments', {
-      'id': 'p1',
-      'loanId': 'loan-1',
-      'amount': 1000.0,
-      'date': '2026-10-25',
-      'note': 'First installment paid via UPI',
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
-
-    await db.insert('loan_payments', {
-      'id': 'p2',
-      'loanId': 'loan-1',
-      'amount': 1000.0,
-      'date': '2026-11-05',
-      'note': 'Second installment paid',
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
-
-    await db.insert('loans', {
-      'id': 'loan-2',
-      'type': 'lent',
-      'person': 'Cousin Suresh (Shop Setup)',
-      'totalAmount': 6000.0,
-      'paidAmount': 3000.0,
-      'frequency': 'monthly',
-      'customIntervalDays': null,
-      'nextPayDate': loan2Date,
-      'startDate': '2026-09-01',
-      'installmentAmount': 1500.0,
-      'reminderEnabled': 1,
-      'status': 'active',
-      'notes': 'Suresh returning ₹1,500 every month',
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
-
-    await db.insert('loan_payments', {
-      'id': 'p3',
-      'loanId': 'loan-2',
-      'amount': 1500.0,
-      'date': '2026-09-30',
-      'note': 'September installment received',
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
-
-    await db.insert('loan_payments', {
-      'id': 'p4',
-      'loanId': 'loan-2',
-      'amount': 1500.0,
-      'date': '2026-10-30',
-      'note': 'October installment received',
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
-
-    // 6. Settings
+    // 3. Settings (Clean slate — no demo transactions, loans, or wishlist items)
     await db.insert('app_settings', {'key': 'has_seeded', 'value': 'true'}, conflictAlgorithm: ConflictAlgorithm.replace);
     await db.insert('app_settings', {'key': 'language', 'value': 'ta'}, conflictAlgorithm: ConflictAlgorithm.replace);
     await db.insert('app_settings', {'key': 'theme_mode', 'value': 'dark'}, conflictAlgorithm: ConflictAlgorithm.replace);
-    await db.insert('app_settings', {'key': 'monthly_fixed_expense_target', 'value': '7000'}, conflictAlgorithm: ConflictAlgorithm.replace);
+    await db.insert('app_settings', {'key': 'monthly_fixed_expense_target', 'value': '0'}, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   // --- Reset All Data ---
@@ -373,6 +235,7 @@ class AppDatabase {
     await db.delete('categories');
     await db.delete('quick_presets');
     await db.delete('wishlist_goals');
+    await db.delete('living_needs');
     await db.delete('app_settings');
     await seedInitialData(db);
   }
@@ -427,7 +290,13 @@ class AppDatabase {
     await db.delete('loans', where: 'id = ?', whereArgs: [id]);
   }
 
-  Future<void> recordPayment(String loanId, double amount, String date, String? note) async {
+  Future<void> recordPayment(
+    String loanId,
+    double amount,
+    String date,
+    String? note, {
+    bool isPrincipalPayment = true,
+  }) async {
     final db = await database;
     await db.transaction((txn) async {
       // 1. Insert payment record
@@ -438,19 +307,20 @@ class AppDatabase {
         'amount': amount,
         'date': date,
         'note': note,
+        'paymentType': isPrincipalPayment ? 'principal' : 'interest',
       });
 
-      // 2. Fetch loan to update paidAmount and advance nextPayDate
+      // 2. Fetch loan to update paidAmount (only for principal payments) and advance nextPayDate
       final loans = await txn.query('loans', where: 'id = ?', whereArgs: [loanId]);
       if (loans.isNotEmpty) {
         final current = Loan.fromMap(loans.first);
-        final newPaid = current.paidAmount + amount;
+        final newPaid = isPrincipalPayment ? (current.paidAmount + amount) : current.paidAmount;
         final nextDate = AppDateUtils.computeNextPayDate(
           current.nextPayDate,
           current.frequency,
           customIntervalDays: current.customIntervalDays ?? 30,
         );
-        final isSettled = newPaid >= current.totalAmount;
+        final isSettled = isPrincipalPayment && newPaid >= current.totalAmount;
 
         await txn.update(
           'loans',
@@ -464,6 +334,28 @@ class AppDatabase {
         );
       }
     });
+  }
+
+  // --- Living Needs (Cyclic Essentials) ---
+  Future<List<LivingNeedItem>> getAllLivingNeeds() async {
+    final db = await database;
+    final maps = await db.query('living_needs', orderBy: 'title ASC');
+    return maps.map(LivingNeedItem.fromMap).toList();
+  }
+
+  Future<void> insertLivingNeed(LivingNeedItem item) async {
+    final db = await database;
+    await db.insert('living_needs', item.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> updateLivingNeed(LivingNeedItem item) async {
+    final db = await database;
+    await db.update('living_needs', item.toMap(), where: 'id = ?', whereArgs: [item.id]);
+  }
+
+  Future<void> deleteLivingNeed(String id) async {
+    final db = await database;
+    await db.delete('living_needs', where: 'id = ?', whereArgs: [id]);
   }
 
   // --- Categories ---

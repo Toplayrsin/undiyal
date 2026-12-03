@@ -1,55 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/currency_formatter.dart';
 import '../../data/database/backup_service.dart';
-import '../../data/models/category.dart';
-import '../../data/models/quick_preset.dart';
 import '../../l10n/app_translations.dart';
+import '../providers/app_state_provider.dart';
 import 'category_manager.dart';
+import 'living_needs_modal.dart';
 import 'quick_preset_manager.dart';
 
-class SettingsModal extends StatefulWidget {
-  final String currentLanguage;
-  final ThemeMode currentThemeMode;
-  final double currentMonthlyBudget;
-  final List<QuickLogPreset> presets;
-  final List<CategoryItem> incomeCategories;
-  final List<CategoryItem> expenseCategories;
-  final void Function(String lang) onLanguageChanged;
-  final VoidCallback onToggleTheme;
-  final void Function(double budget) onBudgetChanged;
-  final void Function(QuickLogPreset preset) onAddPreset;
-  final void Function(String id) onDeletePreset;
-  final void Function(String type, String name, String icon) onAddCategory;
-  final void Function(String type, String id) onDeleteCategory;
-  final VoidCallback onResetAllData;
-  final VoidCallback onDatabaseRestored;
-
-  const SettingsModal({
-    super.key,
-    required this.currentLanguage,
-    required this.currentThemeMode,
-    required this.currentMonthlyBudget,
-    required this.presets,
-    required this.incomeCategories,
-    required this.expenseCategories,
-    required this.onLanguageChanged,
-    required this.onToggleTheme,
-    required this.onBudgetChanged,
-    required this.onAddPreset,
-    required this.onDeletePreset,
-    required this.onAddCategory,
-    required this.onDeleteCategory,
-    required this.onResetAllData,
-    required this.onDatabaseRestored,
-  });
+class SettingsModal extends ConsumerStatefulWidget {
+  const SettingsModal({super.key});
 
   @override
-  State<SettingsModal> createState() => _SettingsModalState();
+  ConsumerState<SettingsModal> createState() => _SettingsModalState();
 }
 
-class _SettingsModalState extends State<SettingsModal> {
+class _SettingsModalState extends ConsumerState<SettingsModal> {
   late final TextEditingController _budgetController;
   String? _statusText;
   bool _isError = false;
@@ -57,8 +26,9 @@ class _SettingsModalState extends State<SettingsModal> {
   @override
   void initState() {
     super.initState();
+    final budget = ref.read(appStateProvider).budgetConfig.monthlyFixedExpenseTarget;
     _budgetController = TextEditingController(
-      text: widget.currentMonthlyBudget.toStringAsFixed(0),
+      text: budget.toStringAsFixed(0),
     );
   }
 
@@ -68,12 +38,12 @@ class _SettingsModalState extends State<SettingsModal> {
     super.dispose();
   }
 
-  void _handleSaveBudget() {
+  void _handleSaveBudget(String lang) {
     final budget = double.tryParse(_budgetController.text.trim());
     if (budget != null && budget >= 0) {
-      widget.onBudgetChanged(budget);
+      ref.read(appStateProvider.notifier).setMonthlyFixedBudget(budget);
       setState(() {
-        _statusText = AppTranslations.get('target_saved_msg', widget.currentLanguage);
+        _statusText = AppTranslations.get('target_saved_msg', lang);
         _isError = false;
       });
     }
@@ -81,9 +51,11 @@ class _SettingsModalState extends State<SettingsModal> {
 
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(appStateProvider);
+    final notifier = ref.read(appStateProvider.notifier);
     final colors = context.colors;
-    final lang = widget.currentLanguage;
-    final isDark = widget.currentThemeMode == ThemeMode.dark;
+    final lang = state.language;
+    final isDark = state.themeMode == ThemeMode.dark;
 
     return Container(
       constraints: BoxConstraints(
@@ -212,9 +184,9 @@ class _SettingsModalState extends State<SettingsModal> {
                         const SizedBox(width: 8),
                         Row(
                           children: [
-                            _buildLangChip('en', 'English', widget.currentLanguage == 'en', colors),
+                            _buildLangChip('en', 'English', lang == 'en', colors),
                             const SizedBox(width: 6),
-                            _buildLangChip('ta', 'தமிழ்', widget.currentLanguage == 'ta', colors),
+                            _buildLangChip('ta', 'தமிழ்', lang == 'ta', colors),
                           ],
                         ),
                       ],
@@ -251,7 +223,7 @@ class _SettingsModalState extends State<SettingsModal> {
                           ),
                         ),
                         InkWell(
-                          onTap: widget.onToggleTheme,
+                          onTap: () => notifier.toggleThemeMode(),
                           borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -282,23 +254,23 @@ class _SettingsModalState extends State<SettingsModal> {
 
                   // 3. 1-Tap Quick Log Presets Manager
                   QuickPresetManager(
-                    presets: widget.presets,
-                    incomeCategories: widget.incomeCategories,
-                    expenseCategories: widget.expenseCategories,
+                    presets: state.quickPresets,
+                    incomeCategories: state.incomeCategories,
+                    expenseCategories: state.expenseCategories,
                     language: lang,
-                    onAddPreset: widget.onAddPreset,
-                    onDeletePreset: widget.onDeletePreset,
+                    onAddPreset: notifier.addQuickLogPreset,
+                    onDeletePreset: notifier.deleteQuickLogPreset,
                   ),
 
                   // 4. Custom Categories Manager
                   CategoryManager(
-                    incomeCategories: widget.incomeCategories,
-                    expenseCategories: widget.expenseCategories,
-                    onAddCategory: widget.onAddCategory,
-                    onDeleteCategory: widget.onDeleteCategory,
+                    incomeCategories: state.incomeCategories,
+                    expenseCategories: state.expenseCategories,
+                    onAddCategory: notifier.addCategory,
+                    onDeleteCategory: notifier.deleteCategory,
                   ),
 
-                  // 5. Monthly Living Reserve (Safe to Spend Target)
+                  // 5. Monthly Living Reserve (Cyclic Essentials + Fallback Target)
                   _buildSectionHeading(AppTranslations.get('section_budget', lang), colors),
                   Container(
                     margin: const EdgeInsets.only(bottom: 14),
@@ -321,52 +293,101 @@ class _SettingsModalState extends State<SettingsModal> {
                           style: TextStyle(fontSize: 11, color: colors.textMuted, height: 1.4),
                         ),
                         const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: colors.surfaceElevated,
-                                  borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
-                                  border: Border.all(color: colors.border, width: 1),
-                                ),
-                                child: TextField(
-                                  controller: _budgetController,
-                                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                  style: TextStyle(fontSize: 13, color: colors.textPrimary),
-                                  decoration: const InputDecoration(
-                                    border: InputBorder.none,
-                                    prefixText: '₹ ',
-                                    contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                                  ),
-                                ),
+                        InkWell(
+                          onTap: () {
+                            showModalBottomSheet<void>(
+                              context: context,
+                              isScrollControlled: true,
+                              backgroundColor: colors.surfaceElevated,
+                              shape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            InkWell(
-                              onTap: _handleSaveBudget,
+                              builder: (_) => const LivingNeedsModal(),
+                            );
+                          },
+                          borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: colors.accentDim,
                               borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
-                              child: Container(
-                                height: 38,
-                                padding: const EdgeInsets.symmetric(horizontal: 14),
-                                decoration: BoxDecoration(
-                                  color: colors.accent,
-                                  borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                              border: Border.all(color: colors.accent, width: 1),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Row(
+                                    children: [
+                                      Icon(FeatherIcons.sliders, size: 14, color: colors.accent),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          AppTranslations.get('open_living_calc_btn', lang),
+                                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: colors.accent),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  AppTranslations.get('save_target_btn', lang),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.isDark ? colors.background : Colors.white,
+                                Text(
+                                  '₹${CurrencyFormatter.formatNumber(state.metrics.monthlyFixedReserve.round())}/mo',
+                                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: colors.accent),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (state.livingNeeds.isEmpty) ...[
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  height: 38,
+                                  decoration: BoxDecoration(
+                                    color: colors.surfaceElevated,
+                                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                                    border: Border.all(color: colors.border, width: 1),
+                                  ),
+                                  child: TextField(
+                                    controller: _budgetController,
+                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    style: TextStyle(fontSize: 13, color: colors.textPrimary),
+                                    decoration: const InputDecoration(
+                                      border: InputBorder.none,
+                                      prefixText: '₹ ',
+                                      contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
+                              const SizedBox(width: 8),
+                              InkWell(
+                                onTap: () => _handleSaveBudget(lang),
+                                borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                                child: Container(
+                                  height: 38,
+                                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                                  decoration: BoxDecoration(
+                                    color: colors.accent,
+                                    borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    AppTranslations.get('save_target_btn', lang),
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: colors.isDark ? colors.background : Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -509,7 +530,7 @@ class _SettingsModalState extends State<SettingsModal> {
                           onTap: () async {
                             final success = await BackupService.restoreBackup();
                             if (success) {
-                              widget.onDatabaseRestored();
+                              notifier.loadInitialData();
                               setState(() {
                                 _statusText = AppTranslations.get('import_sqlite_success', lang);
                                 _isError = false;
@@ -555,7 +576,8 @@ class _SettingsModalState extends State<SettingsModal> {
                       padding: const EdgeInsets.only(top: 8, bottom: 24),
                       child: InkWell(
                         onTap: () {
-                          widget.onResetAllData();
+                          notifier.resetAllData();
+                          _budgetController.text = '0';
                           setState(() {
                             _statusText = AppTranslations.get('reset_data_success', lang);
                             _isError = false;
@@ -609,7 +631,7 @@ class _SettingsModalState extends State<SettingsModal> {
 
   Widget _buildLangChip(String code, String label, bool isSelected, UntiyalThemeColors colors) {
     return InkWell(
-      onTap: () => widget.onLanguageChanged(code),
+      onTap: () => ref.read(appStateProvider.notifier).setLanguage(code),
       borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

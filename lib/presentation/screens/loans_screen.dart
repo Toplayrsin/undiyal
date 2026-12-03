@@ -383,6 +383,25 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                                   '• ${_formatFrequency(loan, lang)}',
                                   style: TextStyle(fontSize: 10, color: colors.textMuted),
                                 ),
+                                if (loan.isInterestOnly) ...[
+                                  const SizedBox(width: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                    decoration: BoxDecoration(
+                                      color: colors.surfaceSubtle,
+                                      borderRadius: BorderRadius.circular(AppDimensions.radiusXs),
+                                      border: Border.all(color: colors.border, width: 0.5),
+                                    ),
+                                    child: Text(
+                                      AppTranslations.get('interest_only_badge', lang),
+                                      style: TextStyle(
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w700,
+                                        color: colors.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -449,9 +468,11 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  loan.installmentAmount != null
-                                      ? AppTranslations.get('installment_label', lang)
-                                      : AppTranslations.get('pending_debt', lang),
+                                  loan.isInterestOnly && loan.installmentAmount != null
+                                      ? AppTranslations.get('interest_due_label', lang)
+                                      : loan.installmentAmount != null
+                                          ? AppTranslations.get('installment_label', lang)
+                                          : AppTranslations.get('pending_debt', lang),
                                   style: TextStyle(fontSize: 10, color: colors.textMuted),
                                 ),
                                 const SizedBox(height: 1),
@@ -474,13 +495,17 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  '${AppTranslations.get('installments_left', lang, params: {'count': '$remainingInstallments'})} • $progressPct% ${AppTranslations.get('settled_label', lang)}',
+                                  loan.isInterestOnly
+                                      ? '${AppTranslations.get('interest_paid_label', lang)}: ₹${CurrencyFormatter.formatNumber(loan.totalInterestPaid.round())}'
+                                      : '${AppTranslations.get('installments_left', lang, params: {'count': '$remainingInstallments'})} • $progressPct% ${AppTranslations.get('settled_label', lang)}',
                                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: colors.textSecondary),
                                 ),
                                 Text(
-                                  finishDateFormatted != 'Settled'
-                                      ? AppTranslations.get('debt_free_by', lang, params: {'date': finishDateFormatted})
-                                      : AppTranslations.get('status_settled', lang),
+                                  loan.isInterestOnly
+                                      ? '${AppTranslations.get('balance_due', lang)}: ₹${CurrencyFormatter.formatNumber(remaining.round())}'
+                                      : finishDateFormatted != 'Settled'
+                                          ? AppTranslations.get('debt_free_by', lang, params: {'date': finishDateFormatted})
+                                          : AppTranslations.get('status_settled', lang),
                                   style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: colors.accent),
                                 ),
                               ],

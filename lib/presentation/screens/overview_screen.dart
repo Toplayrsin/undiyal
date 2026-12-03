@@ -8,6 +8,7 @@ import '../../core/utils/date_utils.dart';
 import '../../data/models/loan.dart';
 import '../../data/models/transaction.dart';
 import '../../l10n/app_translations.dart';
+import '../modals/living_needs_modal.dart';
 import '../providers/app_state_provider.dart';
 import '../widgets/loan_reminder_card.dart';
 import '../widgets/safe_to_spend_card.dart';
@@ -80,6 +81,17 @@ class OverviewScreen extends ConsumerWidget {
         SafeToSpendCard(
           metrics: state.metrics,
           language: lang,
+          onTapLivingReserve: () {
+            showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: colors.surfaceElevated,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(AppDimensions.radiusXl)),
+              ),
+              builder: (_) => const LivingNeedsModal(),
+            );
+          },
         ),
 
         // 2. Custom Loan Repayment Reminder Card (Who, When, How Much, How Long)

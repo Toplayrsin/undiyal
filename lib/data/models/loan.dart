@@ -11,6 +11,7 @@ class LoanPaymentRecord {
   final double amount;
   final String date; // YYYY-MM-DD
   final String? note;
+  final String paymentType; // 'principal' | 'interest'
 
   const LoanPaymentRecord({
     required this.id,
@@ -18,7 +19,10 @@ class LoanPaymentRecord {
     required this.amount,
     required this.date,
     this.note,
+    this.paymentType = 'principal',
   });
+
+  bool get isInterest => paymentType == 'interest';
 
   Map<String, dynamic> toMap() => {
         'id': id,
@@ -26,6 +30,7 @@ class LoanPaymentRecord {
         'amount': amount,
         'date': date,
         'note': note,
+        'paymentType': paymentType,
       };
 
   factory LoanPaymentRecord.fromMap(Map<String, dynamic> map) =>
@@ -35,6 +40,7 @@ class LoanPaymentRecord {
         amount: (map['amount'] as num).toDouble(),
         date: map['date'] as String,
         note: map['note'] as String?,
+        paymentType: (map['paymentType'] as String?) ?? 'principal',
       );
 }
 
@@ -44,6 +50,8 @@ class Loan {
   final String person;
   final double totalAmount;
   final double paidAmount;
+  final double paidBeforeApp;
+  final bool isInterestOnly;
   final LoanFrequency frequency;
   final int? customIntervalDays;
   final String nextPayDate; // YYYY-MM-DD
@@ -60,6 +68,8 @@ class Loan {
     required this.person,
     required this.totalAmount,
     this.paidAmount = 0.0,
+    this.paidBeforeApp = 0.0,
+    this.isInterestOnly = false,
     required this.frequency,
     this.customIntervalDays,
     required this.nextPayDate,
@@ -70,6 +80,10 @@ class Loan {
     this.notes,
     this.payments = const [],
   });
+
+  double get totalInterestPaid => payments
+      .where((p) => p.isInterest)
+      .fold(0.0, (sum, p) => sum + p.amount);
 
   double get remainingBalance =>
       (totalAmount - paidAmount).clamp(0.0, totalAmount);
@@ -116,6 +130,8 @@ class Loan {
     String? person,
     double? totalAmount,
     double? paidAmount,
+    double? paidBeforeApp,
+    bool? isInterestOnly,
     LoanFrequency? frequency,
     int? customIntervalDays,
     String? nextPayDate,
@@ -132,6 +148,8 @@ class Loan {
       person: person ?? this.person,
       totalAmount: totalAmount ?? this.totalAmount,
       paidAmount: paidAmount ?? this.paidAmount,
+      paidBeforeApp: paidBeforeApp ?? this.paidBeforeApp,
+      isInterestOnly: isInterestOnly ?? this.isInterestOnly,
       frequency: frequency ?? this.frequency,
       customIntervalDays: customIntervalDays ?? this.customIntervalDays,
       nextPayDate: nextPayDate ?? this.nextPayDate,
@@ -150,6 +168,8 @@ class Loan {
         'person': person,
         'totalAmount': totalAmount,
         'paidAmount': paidAmount,
+        'paidBeforeApp': paidBeforeApp,
+        'isInterestOnly': isInterestOnly ? 1 : 0,
         'frequency': frequency.key,
         'customIntervalDays': customIntervalDays,
         'nextPayDate': nextPayDate,
@@ -170,6 +190,8 @@ class Loan {
       person: map['person'] as String,
       totalAmount: (map['totalAmount'] as num).toDouble(),
       paidAmount: (map['paidAmount'] as num?)?.toDouble() ?? 0.0,
+      paidBeforeApp: (map['paidBeforeApp'] as num?)?.toDouble() ?? 0.0,
+      isInterestOnly: (map['isInterestOnly'] as int?) == 1,
       frequency: LoanFrequencyExtension.fromString(map['frequency'] as String),
       customIntervalDays: map['customIntervalDays'] as int?,
       nextPayDate: map['nextPayDate'] as String,

@@ -9,11 +9,13 @@ import '../../l10n/app_translations.dart';
 class SafeToSpendCard extends StatelessWidget {
   final RunwayMetrics metrics;
   final String language;
+  final VoidCallback? onTapLivingReserve;
 
   const SafeToSpendCard({
     super.key,
     required this.metrics,
     required this.language,
+    this.onTapLivingReserve,
   });
 
   @override
@@ -152,10 +154,12 @@ class SafeToSpendCard extends StatelessWidget {
                       const SizedBox(height: 8),
                       _GridItem(
                         icon: FeatherIcons.home,
-                        iconColor: colors.textSecondary,
+                        iconColor: colors.accent,
                         label: AppTranslations.get('fixed_home_reserve', language),
                         value: '-₹${CurrencyFormatter.formatNumber(metrics.monthlyFixedReserve.round())}',
                         valueColor: colors.textPrimary,
+                        onTap: onTapLivingReserve,
+                        trailingIcon: onTapLivingReserve != null ? FeatherIcons.sliders : null,
                       ),
                     ],
                   ),
@@ -198,6 +202,8 @@ class _GridItem extends StatelessWidget {
   final String label;
   final String value;
   final Color valueColor;
+  final VoidCallback? onTap;
+  final IconData? trailingIcon;
 
   const _GridItem({
     required this.icon,
@@ -205,13 +211,15 @@ class _GridItem extends StatelessWidget {
     required this.label,
     required this.value,
     required this.valueColor,
+    this.onTap,
+    this.trailingIcon,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return Container(
+    final card = Container(
       width: double.infinity,
       constraints: const BoxConstraints(minHeight: 64),
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -240,6 +248,10 @@ class _GridItem extends StatelessWidget {
                   ),
                 ),
               ),
+              if (trailingIcon != null) ...[
+                const SizedBox(width: 4),
+                Icon(trailingIcon, size: 10, color: colors.accent),
+              ],
             ],
           ),
           const SizedBox(height: 4),
@@ -255,6 +267,13 @@ class _GridItem extends StatelessWidget {
           ),
         ],
       ),
+    );
+
+    if (onTap == null) return card;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
+      child: card,
     );
   }
 }
