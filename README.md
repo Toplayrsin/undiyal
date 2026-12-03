@@ -62,7 +62,7 @@ flutter run
 
 ### 3. Build Release APKs
 ```bash
-flutter build apk --split-per-abi
+flutter build apk --split-per-abi --no-tree-shake-icons
 ```
 
 *(GitHub Actions CI is also configured in `.github/workflows/build-apk.yml` to build split release APKs automatically on push.)*
