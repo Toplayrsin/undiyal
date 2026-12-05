@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -72,33 +72,33 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
   IconData _resolveCategoryIcon(String iconName) {
     switch (iconName) {
       case 'briefcase':
-        return FeatherIcons.briefcase;
+        return LucideIcons.briefcase;
       case 'trending-up':
-        return FeatherIcons.trendingUp;
+        return LucideIcons.trendingUp;
       case 'shopping-bag':
-        return FeatherIcons.shoppingBag;
+        return LucideIcons.shoppingBag;
       case 'credit-card':
-        return FeatherIcons.creditCard;
+        return LucideIcons.creditCard;
       case 'plus-circle':
-        return FeatherIcons.plusCircle;
+        return LucideIcons.plusCircle;
       case 'shopping-cart':
-        return FeatherIcons.shoppingCart;
+        return LucideIcons.shoppingCart;
       case 'home':
-        return FeatherIcons.home;
+        return LucideIcons.home;
       case 'users':
-        return FeatherIcons.users;
+        return LucideIcons.users;
       case 'compass':
-        return FeatherIcons.compass;
+        return LucideIcons.compass;
       case 'zap':
-        return FeatherIcons.zap;
+        return LucideIcons.zap;
       case 'activity':
-        return FeatherIcons.activity;
+        return LucideIcons.activity;
       case 'user':
-        return FeatherIcons.user;
+        return LucideIcons.user;
       case 'coffee':
-        return FeatherIcons.coffee;
+        return LucideIcons.coffee;
       default:
-        return FeatherIcons.tag;
+        return LucideIcons.tag;
     }
   }
 
@@ -135,7 +135,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(FeatherIcons.dollarSign, size: 13, color: colors.accent),
+                        Icon(LucideIcons.dollarSign, size: 13, color: colors.accent),
                         const SizedBox(width: 4),
                         Text(
                           AppTranslations.get('how_much_i_have', lang),
@@ -174,7 +174,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(FeatherIcons.arrowDownLeft, size: 12, color: colors.accent),
+                              Icon(LucideIcons.arrowDownLeft, size: 12, color: colors.accent),
                               const SizedBox(width: 4),
                               Text(
                                 AppTranslations.get('personal_income', lang),
@@ -202,7 +202,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Icon(FeatherIcons.arrowUpRight, size: 12, color: colors.secondary),
+                              Icon(LucideIcons.arrowUpRight, size: 12, color: colors.secondary),
                               const SizedBox(width: 4),
                               Text(
                                 AppTranslations.get('personal_expenses', lang),
@@ -263,7 +263,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(FeatherIcons.plus, size: 13, color: colors.accent),
+                      Icon(LucideIcons.plus, size: 13, color: colors.accent),
                       const SizedBox(width: 4),
                       Text(
                         AppTranslations.get('add_entry_btn', lang),
@@ -297,7 +297,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
             children: [
               Expanded(
                 child: _buildQuickEntryCard(
-                  icon: FeatherIcons.briefcase,
+                  icon: LucideIcons.briefcase,
                   iconColor: colors.accent,
                   iconBg: colors.accentDim,
                   title: AppTranslations.get('quick_shop_title', lang),
@@ -310,7 +310,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: _buildQuickEntryCard(
-                  icon: FeatherIcons.shoppingCart,
+                  icon: LucideIcons.shoppingCart,
                   iconColor: colors.secondary,
                   iconBg: colors.secondaryDim,
                   title: AppTranslations.get('quick_home_title', lang),
@@ -327,7 +327,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
             children: [
               Expanded(
                 child: _buildQuickEntryCard(
-                  icon: FeatherIcons.users,
+                  icon: LucideIcons.users,
                   iconColor: colors.secondary,
                   iconBg: colors.secondaryDim,
                   title: AppTranslations.get('quick_family_title', lang),
@@ -340,7 +340,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: _buildQuickEntryCard(
-                  icon: FeatherIcons.compass,
+                  icon: LucideIcons.compass,
                   iconColor: colors.secondary,
                   iconBg: colors.secondaryDim,
                   title: AppTranslations.get('quick_transport_title', lang),
@@ -382,7 +382,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       children: [
-                        Icon(FeatherIcons.inbox, size: 20, color: colors.textMuted),
+                        Icon(LucideIcons.inbox, size: 20, color: colors.textMuted),
                         const SizedBox(height: 4),
                         Text(
                           AppTranslations.get('no_personal_tx', lang),
@@ -455,7 +455,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
                                   onTap: () => _confirmDelete(tx),
                                   child: Container(
                                     padding: const EdgeInsets.all(4),
-                                    child: const Icon(FeatherIcons.trash2, size: 13, color: AppPalette.destructive),
+                                    child: const Icon(LucideIcons.trash2, size: 13, color: AppPalette.destructive),
                                   ),
                                 ),
                               ],
@@ -472,7 +472,7 @@ class _FinanceScreenState extends ConsumerState<FinanceScreen> {
         onPressed: () => _openAddModal(type: TransactionType.income, categoryName: 'Salary / Wages'),
         backgroundColor: colors.accent,
         foregroundColor: colors.isDark ? colors.background : Colors.white,
-        child: const Icon(FeatherIcons.plus, size: 24),
+        child: const Icon(LucideIcons.plus, size: 24),
       ),
     );
   }

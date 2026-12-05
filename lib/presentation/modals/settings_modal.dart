@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
@@ -77,7 +77,7 @@ class _SettingsModalState extends ConsumerState<SettingsModal> {
               children: [
                 Row(
                   children: [
-                    Icon(FeatherIcons.settings, size: 17, color: colors.accent),
+                    Icon(LucideIcons.settings, size: 17, color: colors.accent),
                     const SizedBox(width: 8),
                     Text(
                       AppTranslations.get('settings_title', lang),
@@ -101,7 +101,7 @@ class _SettingsModalState extends ConsumerState<SettingsModal> {
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: Icon(FeatherIcons.x, size: 16, color: colors.textPrimary),
+                    child: Icon(LucideIcons.x, size: 16, color: colors.textPrimary),
                   ),
                 ),
               ],
@@ -132,7 +132,7 @@ class _SettingsModalState extends ConsumerState<SettingsModal> {
                       child: Row(
                         children: [
                           Icon(
-                            _isError ? FeatherIcons.alertTriangle : FeatherIcons.checkCircle,
+                            _isError ? LucideIcons.alertTriangle : LucideIcons.checkCircle,
                             size: 14,
                             color: _isError ? colors.overdueText : colors.accent,
                           ),
@@ -235,7 +235,7 @@ class _SettingsModalState extends ConsumerState<SettingsModal> {
                             child: Row(
                               children: [
                                 Icon(
-                                  isDark ? FeatherIcons.sun : FeatherIcons.moon,
+                                  isDark ? LucideIcons.sun : LucideIcons.moon,
                                   size: 14,
                                   color: colors.accent,
                                 ),
@@ -320,7 +320,7 @@ class _SettingsModalState extends ConsumerState<SettingsModal> {
                                 Expanded(
                                   child: Row(
                                     children: [
-                                      Icon(FeatherIcons.sliders, size: 14, color: colors.accent),
+                                      Icon(LucideIcons.sliders, size: 14, color: colors.accent),
                                       const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
@@ -431,7 +431,7 @@ class _SettingsModalState extends ConsumerState<SettingsModal> {
                           ),
                           child: Row(
                             children: [
-                              Icon(FeatherIcons.bellOff, size: 12, color: colors.accent),
+                              Icon(LucideIcons.bellOff, size: 12, color: colors.accent),
                               const SizedBox(width: 4),
                               Text(
                                 '12:00 AM',
@@ -489,7 +489,7 @@ class _SettingsModalState extends ConsumerState<SettingsModal> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(FeatherIcons.download, size: 14, color: colors.accent),
+                                Icon(LucideIcons.download, size: 14, color: colors.accent),
                                 const SizedBox(width: 6),
                                 Text(
                                   AppTranslations.get('export_sqlite_btn', lang),
@@ -549,7 +549,7 @@ class _SettingsModalState extends ConsumerState<SettingsModal> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
-                                  FeatherIcons.upload,
+                                  LucideIcons.upload,
                                   size: 14,
                                   color: colors.isDark ? colors.background : Colors.white,
                                 ),
@@ -593,7 +593,7 @@ class _SettingsModalState extends ConsumerState<SettingsModal> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(FeatherIcons.rotateCcw, size: 12, color: colors.textMuted),
+                              Icon(LucideIcons.rotateCcw, size: 12, color: colors.textMuted),
                               const SizedBox(width: 6),
                               Text(
                                 AppTranslations.get('reset_data_btn', lang),

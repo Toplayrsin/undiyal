@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -7,27 +7,27 @@ import '../../data/models/wishlist_goal.dart';
 import '../../l10n/app_translations.dart';
 
 final List<Map<String, dynamic>> kGoalIcons = [
-  {'name': 'battery-charging', 'icon': FeatherIcons.batteryCharging},
-  {'name': 'smartphone', 'icon': FeatherIcons.smartphone},
-  {'name': 'hard-drive', 'icon': FeatherIcons.hardDrive},
-  {'name': 'shield', 'icon': FeatherIcons.shield},
-  {'name': 'headphones', 'icon': FeatherIcons.headphones},
-  {'name': 'watch', 'icon': FeatherIcons.watch},
-  {'name': 'camera', 'icon': FeatherIcons.camera},
-  {'name': 'gift', 'icon': FeatherIcons.gift},
-  {'name': 'package', 'icon': FeatherIcons.package},
-  {'name': 'tv', 'icon': FeatherIcons.tv},
-  {'name': 'cpu', 'icon': FeatherIcons.cpu},
-  {'name': 'tool', 'icon': FeatherIcons.settings},
-  {'name': 'shopping-bag', 'icon': FeatherIcons.shoppingBag},
-  {'name': 'monitor', 'icon': FeatherIcons.monitor},
+  {'name': 'battery-charging', 'icon': LucideIcons.batteryCharging},
+  {'name': 'smartphone', 'icon': LucideIcons.smartphone},
+  {'name': 'hard-drive', 'icon': LucideIcons.hardDrive},
+  {'name': 'shield', 'icon': LucideIcons.shield},
+  {'name': 'headphones', 'icon': LucideIcons.headphones},
+  {'name': 'watch', 'icon': LucideIcons.watch},
+  {'name': 'camera', 'icon': LucideIcons.camera},
+  {'name': 'gift', 'icon': LucideIcons.gift},
+  {'name': 'package', 'icon': LucideIcons.package},
+  {'name': 'tv', 'icon': LucideIcons.tv},
+  {'name': 'cpu', 'icon': LucideIcons.cpu},
+  {'name': 'tool', 'icon': LucideIcons.settings},
+  {'name': 'shopping-bag', 'icon': LucideIcons.shoppingBag},
+  {'name': 'monitor', 'icon': LucideIcons.monitor},
 ];
 
 IconData getFeatherIconByName(String? name) {
   for (final item in kGoalIcons) {
     if (item['name'] == name) return item['icon'] as IconData;
   }
-  return FeatherIcons.gift;
+  return LucideIcons.gift;
 }
 
 class WishlistCard extends StatefulWidget {
@@ -99,7 +99,7 @@ class _WishlistCardState extends State<WishlistCard> {
                   children: [
                     Row(
                       children: [
-                        Icon(FeatherIcons.gift, size: 15, color: colors.accent),
+                        Icon(LucideIcons.gift, size: 15, color: colors.accent),
                         const SizedBox(width: 6),
                         Text(
                           AppTranslations.get('wishlist_title', lang),
@@ -133,7 +133,7 @@ class _WishlistCardState extends State<WishlistCard> {
                   ),
                   child: Row(
                     children: [
-                      Icon(FeatherIcons.plus, size: 13, color: colors.accent),
+                      Icon(LucideIcons.plus, size: 13, color: colors.accent),
                       const SizedBox(width: 4),
                       Text(
                         AppTranslations.get('add_wishlist_btn', lang),
@@ -163,7 +163,7 @@ class _WishlistCardState extends State<WishlistCard> {
               ),
               child: Column(
                 children: [
-                  Icon(FeatherIcons.shoppingBag, size: 20, color: colors.textMuted),
+                  Icon(LucideIcons.shoppingBag, size: 20, color: colors.textMuted),
                   const SizedBox(height: 6),
                   Text(
                     AppTranslations.get('no_wishlist_items', lang),
@@ -185,7 +185,7 @@ class _WishlistCardState extends State<WishlistCard> {
                 ),
                 child: Row(
                   children: [
-                    Icon(FeatherIcons.award, size: 16, color: colors.accent),
+                    Icon(LucideIcons.award, size: 16, color: colors.accent),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -217,7 +217,7 @@ class _WishlistCardState extends State<WishlistCard> {
                     children: [
                       Row(
                         children: [
-                          Icon(FeatherIcons.checkCircle, size: 13, color: colors.accent),
+                          Icon(LucideIcons.checkCircle, size: 13, color: colors.accent),
                           const SizedBox(width: 6),
                           Text(
                             AppTranslations.get('completed_goals_toggle', lang, params: {'count': '${completedGoals.length}'}),
@@ -226,7 +226,7 @@ class _WishlistCardState extends State<WishlistCard> {
                         ],
                       ),
                       Icon(
-                        _showCompleted ? FeatherIcons.chevronUp : FeatherIcons.chevronDown,
+                        _showCompleted ? LucideIcons.chevronUp : LucideIcons.chevronDown,
                         size: 14,
                         color: colors.textSecondary,
                       ),
@@ -366,7 +366,7 @@ class _WishlistCardState extends State<WishlistCard> {
                   width: 32,
                   height: 32,
                   alignment: Alignment.center,
-                  child: const Icon(FeatherIcons.trash2, size: 13, color: AppPalette.destructive),
+                  child: const Icon(LucideIcons.trash2, size: 13, color: AppPalette.destructive),
                 ),
               ),
             ],
@@ -424,7 +424,7 @@ class _WishlistCardState extends State<WishlistCard> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      FeatherIcons.checkCircle,
+                      LucideIcons.checkCircle,
                       size: 13,
                       color: colors.isDark ? colors.background : Colors.white,
                     ),
@@ -523,7 +523,7 @@ class _AddWishlistGoalModalState extends State<_AddWishlistGoalModal> {
               children: [
                 Row(
                   children: [
-                    Icon(FeatherIcons.gift, size: 16, color: colors.accent),
+                    Icon(LucideIcons.gift, size: 16, color: colors.accent),
                     const SizedBox(width: 8),
                     Text(
                       AppTranslations.get('modal_add_wishlist_title', lang),
@@ -536,7 +536,7 @@ class _AddWishlistGoalModalState extends State<_AddWishlistGoalModal> {
                   ],
                 ),
                 IconButton(
-                  icon: const Icon(FeatherIcons.x, size: 16),
+                  icon: const Icon(LucideIcons.x, size: 16),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -655,7 +655,7 @@ class _AddWishlistGoalModalState extends State<_AddWishlistGoalModal> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(FeatherIcons.check, size: 14, color: colors.isDark ? colors.background : Colors.white),
+                    Icon(LucideIcons.check, size: 14, color: colors.isDark ? colors.background : Colors.white),
                     const SizedBox(width: 6),
                     Text(
                       AppTranslations.get('save_wishlist_item', lang),

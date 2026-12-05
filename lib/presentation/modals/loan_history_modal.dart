@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -44,7 +44,7 @@ class LoanHistoryModal extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(FeatherIcons.clock, size: 17, color: colors.accent),
+                  Icon(LucideIcons.clock, size: 17, color: colors.accent),
                   const SizedBox(width: 8),
                   Text(
                     AppTranslations.get('loan_history_title', lang),
@@ -60,7 +60,7 @@ class LoanHistoryModal extends StatelessWidget {
                   height: 30,
                   decoration: BoxDecoration(color: colors.surfaceSubtle, shape: BoxShape.circle),
                   alignment: Alignment.center,
-                  child: Icon(FeatherIcons.x, size: 16, color: colors.textPrimary),
+                  child: Icon(LucideIcons.x, size: 16, color: colors.textPrimary),
                 ),
               ),
             ],
@@ -184,7 +184,7 @@ class LoanHistoryModal extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(FeatherIcons.checkCircle, size: 14, color: colors.isDark ? colors.background : Colors.white),
+                    Icon(LucideIcons.checkCircle, size: 14, color: colors.isDark ? colors.background : Colors.white),
                     const SizedBox(width: 6),
                     Text(
                       AppTranslations.get('record_installment_btn', lang),

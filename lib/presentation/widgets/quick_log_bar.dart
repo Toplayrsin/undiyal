@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -69,7 +69,7 @@ class QuickLogBar extends StatelessWidget {
                       child: Row(
                         children: [
                           Icon(
-                            isIncome ? FeatherIcons.plusCircle : FeatherIcons.minusCircle,
+                            isIncome ? LucideIcons.plusCircle : LucideIcons.minusCircle,
                             size: 13,
                             color: isIncome ? colors.accent : colors.secondary,
                           ),

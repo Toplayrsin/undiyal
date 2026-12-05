@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -53,7 +53,7 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(FeatherIcons.trash2, size: 16, color: AppPalette.destructive),
+                  child: const Icon(LucideIcons.trash2, size: 16, color: AppPalette.destructive),
                 ),
                 const SizedBox(width: 10),
                 Text(
@@ -175,7 +175,7 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(FeatherIcons.arrowUpRight, size: 12, color: colors.accent),
+                          Icon(LucideIcons.arrowUpRight, size: 12, color: colors.accent),
                           const SizedBox(width: 4),
                           Text(
                             AppTranslations.get('money_lent_card', lang),
@@ -203,7 +203,7 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(FeatherIcons.arrowDownLeft, size: 12, color: colors.secondary),
+                          Icon(LucideIcons.arrowDownLeft, size: 12, color: colors.secondary),
                           const SizedBox(width: 4),
                           Text(
                             AppTranslations.get('money_borrowed_card', lang),
@@ -262,7 +262,7 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(FeatherIcons.plus, size: 13, color: colors.accent),
+                      Icon(LucideIcons.plus, size: 13, color: colors.accent),
                       const SizedBox(width: 4),
                       Text(
                         AppTranslations.get('add_loan_btn', lang),
@@ -302,7 +302,7 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
               ),
               child: Column(
                 children: [
-                  Icon(FeatherIcons.inbox, size: 24, color: colors.textMuted),
+                  Icon(LucideIcons.inbox, size: 24, color: colors.textMuted),
                   const SizedBox(height: 6),
                   Text(
                     AppTranslations.get('no_loans_found', lang),
@@ -542,7 +542,7 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(FeatherIcons.checkCircle, size: 13, color: colors.accent),
+                                    Icon(LucideIcons.checkCircle, size: 13, color: colors.accent),
                                     const SizedBox(width: 6),
                                     Text(
                                       AppTranslations.get('record_installment_btn', lang),
@@ -564,7 +564,7 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
                                 borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                                 border: Border.all(color: colors.border, width: 1),
                               ),
-                              child: const Icon(FeatherIcons.trash2, size: 14, color: AppPalette.destructive),
+                              child: const Icon(LucideIcons.trash2, size: 14, color: AppPalette.destructive),
                             ),
                           ),
                         ],
@@ -580,7 +580,7 @@ class _LoansScreenState extends ConsumerState<LoansScreen> {
         onPressed: widget.onAddLoan,
         backgroundColor: colors.accent,
         foregroundColor: colors.isDark ? colors.background : Colors.white,
-        child: const Icon(FeatherIcons.plus, size: 24),
+        child: const Icon(LucideIcons.plus, size: 24),
       ),
     );
   }

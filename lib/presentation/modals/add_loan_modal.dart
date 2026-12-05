@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
@@ -131,7 +131,7 @@ class _AddLoanModalState extends State<AddLoanModal> {
               children: [
                 Row(
                   children: [
-                    Icon(FeatherIcons.clock, size: 17, color: colors.accent),
+                    Icon(LucideIcons.clock, size: 17, color: colors.accent),
                     const SizedBox(width: 8),
                     Text(
                       AppTranslations.get('modal_add_loan_title', lang),
@@ -147,7 +147,7 @@ class _AddLoanModalState extends State<AddLoanModal> {
                     height: 30,
                     decoration: BoxDecoration(color: colors.surfaceSubtle, shape: BoxShape.circle),
                     alignment: Alignment.center,
-                    child: Icon(FeatherIcons.x, size: 16, color: colors.textPrimary),
+                    child: Icon(LucideIcons.x, size: 16, color: colors.textPrimary),
                   ),
                 ),
               ],
@@ -580,7 +580,7 @@ class _AddLoanModalState extends State<AddLoanModal> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(FeatherIcons.check, size: 15, color: colors.isDark ? colors.background : Colors.white),
+                    Icon(LucideIcons.check, size: 15, color: colors.isDark ? colors.background : Colors.white),
                     const SizedBox(width: 6),
                     Text(
                       AppTranslations.get('save_loan_btn', lang),

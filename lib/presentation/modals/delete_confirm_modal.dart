@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -38,7 +38,7 @@ class DeleteConfirmModal extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
-                child: const Icon(FeatherIcons.trash2, size: 16, color: AppPalette.destructive),
+                child: const Icon(LucideIcons.trash2, size: 16, color: AppPalette.destructive),
               ),
               const SizedBox(width: 10),
               Text(
@@ -97,7 +97,7 @@ class DeleteConfirmModal extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(FeatherIcons.trash2, size: 13, color: Colors.white),
+                    const Icon(LucideIcons.trash2, size: 13, color: Colors.white),
                     const SizedBox(width: 4),
                     Text(
                       AppTranslations.get('delete_btn', language),

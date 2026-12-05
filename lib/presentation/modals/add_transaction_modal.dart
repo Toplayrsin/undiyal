@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
@@ -144,33 +144,33 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
   IconData _resolveCategoryIcon(String iconName) {
     switch (iconName) {
       case 'briefcase':
-        return FeatherIcons.briefcase;
+        return LucideIcons.briefcase;
       case 'trending-up':
-        return FeatherIcons.trendingUp;
+        return LucideIcons.trendingUp;
       case 'shopping-bag':
-        return FeatherIcons.shoppingBag;
+        return LucideIcons.shoppingBag;
       case 'credit-card':
-        return FeatherIcons.creditCard;
+        return LucideIcons.creditCard;
       case 'plus-circle':
-        return FeatherIcons.plusCircle;
+        return LucideIcons.plusCircle;
       case 'shopping-cart':
-        return FeatherIcons.shoppingCart;
+        return LucideIcons.shoppingCart;
       case 'home':
-        return FeatherIcons.home;
+        return LucideIcons.home;
       case 'users':
-        return FeatherIcons.users;
+        return LucideIcons.users;
       case 'compass':
-        return FeatherIcons.compass;
+        return LucideIcons.compass;
       case 'zap':
-        return FeatherIcons.zap;
+        return LucideIcons.zap;
       case 'activity':
-        return FeatherIcons.activity;
+        return LucideIcons.activity;
       case 'user':
-        return FeatherIcons.user;
+        return LucideIcons.user;
       case 'coffee':
-        return FeatherIcons.coffee;
+        return LucideIcons.coffee;
       default:
-        return FeatherIcons.tag;
+        return LucideIcons.tag;
     }
   }
 
@@ -198,7 +198,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
               children: [
                 Row(
                   children: [
-                    Icon(FeatherIcons.plusCircle, size: 17, color: colors.accent),
+                    Icon(LucideIcons.plusCircle, size: 17, color: colors.accent),
                     const SizedBox(width: 6),
                     Text(
                       AppTranslations.get('modal_add_tx_title', lang),
@@ -221,7 +221,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: Icon(FeatherIcons.x, size: 16, color: colors.textPrimary),
+                    child: Icon(LucideIcons.x, size: 16, color: colors.textPrimary),
                   ),
                 ),
               ],
@@ -259,7 +259,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
-                            FeatherIcons.arrowDownLeft,
+                            LucideIcons.arrowDownLeft,
                             size: 12,
                             color: _txType == TransactionType.income ? colors.accent : colors.textMuted,
                           ),
@@ -296,7 +296,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
-                            FeatherIcons.arrowUpRight,
+                            LucideIcons.arrowUpRight,
                             size: 12,
                             color: _txType == TransactionType.expense ? colors.secondary : colors.textMuted,
                           ),
@@ -438,7 +438,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  const Icon(FeatherIcons.alertCircle, size: 12, color: AppPalette.destructive),
+                  const Icon(LucideIcons.alertCircle, size: 12, color: AppPalette.destructive),
                   const SizedBox(width: 4),
                   Text(
                     _amountError!,
@@ -526,7 +526,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  const Icon(FeatherIcons.alertCircle, size: 12, color: AppPalette.destructive),
+                  const Icon(LucideIcons.alertCircle, size: 12, color: AppPalette.destructive),
                   const SizedBox(width: 4),
                   Text(
                     _titleError!,
@@ -586,7 +586,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      FeatherIcons.check,
+                      LucideIcons.check,
                       size: 15,
                       color: colors.isDark ? colors.background : Colors.white,
                     ),

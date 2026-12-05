@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../l10n/app_translations.dart';
@@ -42,7 +42,7 @@ class BottomNavBar extends StatelessWidget {
         children: [
           // 1. Overview Tab
           _BottomTabItem(
-            icon: FeatherIcons.shield,
+            icon: LucideIcons.shield,
             label: AppTranslations.get('nav_overview', language),
             isActive: currentIndex == 0,
             onTap: () => onTap(0),
@@ -50,7 +50,7 @@ class BottomNavBar extends StatelessWidget {
 
           // 2. Loans & Debts Tab
           _BottomTabItem(
-            icon: FeatherIcons.clock,
+            icon: LucideIcons.clock,
             label: AppTranslations.get('nav_loans', language),
             isActive: currentIndex == 1,
             badgeCount: urgentLoanCount,
@@ -59,7 +59,7 @@ class BottomNavBar extends StatelessWidget {
 
           // 3. Cash Flow Ledger Tab
           _BottomTabItem(
-            icon: FeatherIcons.list,
+            icon: LucideIcons.list,
             label: AppTranslations.get('nav_cashflow', language),
             isActive: currentIndex == 2,
             onTap: () => onTap(2),

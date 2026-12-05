@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
@@ -110,7 +110,7 @@ class _LivingNeedsModalState extends ConsumerState<LivingNeedsModal> {
                 Expanded(
                   child: Row(
                     children: [
-                      Icon(FeatherIcons.home, size: 17, color: colors.accent),
+                      Icon(LucideIcons.home, size: 17, color: colors.accent),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
@@ -135,7 +135,7 @@ class _LivingNeedsModalState extends ConsumerState<LivingNeedsModal> {
                     height: 30,
                     decoration: BoxDecoration(color: colors.surfaceSubtle, shape: BoxShape.circle),
                     alignment: Alignment.center,
-                    child: Icon(FeatherIcons.x, size: 16, color: colors.textPrimary),
+                    child: Icon(LucideIcons.x, size: 16, color: colors.textPrimary),
                   ),
                 ),
               ],
@@ -285,7 +285,7 @@ class _LivingNeedsModalState extends ConsumerState<LivingNeedsModal> {
                                   onTap: () => ref.read(appStateProvider.notifier).deleteLivingNeed(item.id),
                                   child: const Padding(
                                     padding: EdgeInsets.all(4),
-                                    child: Icon(FeatherIcons.trash2, size: 15, color: AppPalette.destructive),
+                                    child: Icon(LucideIcons.trash2, size: 15, color: AppPalette.destructive),
                                   ),
                                 ),
                               ],

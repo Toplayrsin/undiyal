@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -27,35 +27,35 @@ class OverviewScreen extends ConsumerWidget {
   IconData _resolvePresetIcon(String iconName) {
     switch (iconName) {
       case 'coffee':
-        return FeatherIcons.coffee;
+        return LucideIcons.coffee;
       case 'shopping-cart':
-        return FeatherIcons.shoppingCart;
+        return LucideIcons.shoppingCart;
       case 'compass':
-        return FeatherIcons.compass;
+        return LucideIcons.compass;
       case 'briefcase':
-        return FeatherIcons.briefcase;
+        return LucideIcons.briefcase;
       case 'zap':
-        return FeatherIcons.zap;
+        return LucideIcons.zap;
       case 'smartphone':
-        return FeatherIcons.smartphone;
+        return LucideIcons.smartphone;
       case 'shield':
-        return FeatherIcons.shield;
+        return LucideIcons.shield;
       case 'hard-drive':
-        return FeatherIcons.hardDrive;
+        return LucideIcons.hardDrive;
       case 'home':
-        return FeatherIcons.home;
+        return LucideIcons.home;
       case 'gift':
-        return FeatherIcons.gift;
+        return LucideIcons.gift;
       case 'tool':
-        return FeatherIcons.settings;
+        return LucideIcons.settings;
       case 'phone':
-        return FeatherIcons.phone;
+        return LucideIcons.phone;
       case 'wifi':
-        return FeatherIcons.wifi;
+        return LucideIcons.wifi;
       case 'users':
-        return FeatherIcons.users;
+        return LucideIcons.users;
       default:
-        return FeatherIcons.tag;
+        return LucideIcons.tag;
     }
   }
 
@@ -150,7 +150,7 @@ class OverviewScreen extends ConsumerWidget {
                           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: colors.accent),
                         ),
                         const SizedBox(width: 2),
-                        Icon(FeatherIcons.chevronRight, size: 13, color: colors.accent),
+                        Icon(LucideIcons.chevronRight, size: 13, color: colors.accent),
                       ],
                     ),
                   ),
@@ -174,7 +174,7 @@ class OverviewScreen extends ConsumerWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(FeatherIcons.arrowDownLeft, size: 12, color: colors.accent),
+                              Icon(LucideIcons.arrowDownLeft, size: 12, color: colors.accent),
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
@@ -210,7 +210,7 @@ class OverviewScreen extends ConsumerWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(FeatherIcons.arrowUpRight, size: 12, color: colors.secondary),
+                              Icon(LucideIcons.arrowUpRight, size: 12, color: colors.secondary),
                               const SizedBox(width: 4),
                               Expanded(
                                 child: Text(
@@ -396,7 +396,7 @@ class OverviewScreen extends ConsumerWidget {
                           ),
                           alignment: Alignment.center,
                           child: Icon(
-                            isIncome ? FeatherIcons.arrowDownLeft : FeatherIcons.arrowUpRight,
+                            isIncome ? LucideIcons.arrowDownLeft : LucideIcons.arrowUpRight,
                             size: 12,
                             color: isIncome ? colors.accent : colors.secondary,
                           ),

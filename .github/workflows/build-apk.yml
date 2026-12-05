@@ -35,7 +35,7 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Build split release APKs
-        run: flutter build apk --split-per-abi --no-tree-shake-icons
+        run: flutter build apk --split-per-abi
 
       - name: Upload Release APKs
         uses: actions/upload-artifact@v4

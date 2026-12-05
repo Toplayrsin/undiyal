@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -99,7 +99,7 @@ class _RecordPaymentModalState extends State<RecordPaymentModal> {
                   height: 30,
                   decoration: BoxDecoration(color: colors.surfaceSubtle, shape: BoxShape.circle),
                   alignment: Alignment.center,
-                  child: Icon(FeatherIcons.x, size: 16, color: colors.textPrimary),
+                  child: Icon(LucideIcons.x, size: 16, color: colors.textPrimary),
                 ),
               ),
             ],

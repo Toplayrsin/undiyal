@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -45,7 +45,7 @@ class LoanReminderCard extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: Icon(FeatherIcons.check, size: 14, color: colors.accent),
+              child: Icon(LucideIcons.check, size: 14, color: colors.accent),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -116,7 +116,7 @@ class LoanReminderCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(FeatherIcons.clock, size: 13, color: colors.accent),
+                    Icon(LucideIcons.clock, size: 13, color: colors.accent),
                     const SizedBox(width: 6),
                     Text(
                       AppTranslations.get('urgent_loan_alert', language),
@@ -322,7 +322,7 @@ class LoanReminderCard extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(FeatherIcons.checkCircle, size: 13, color: colors.accent),
+                        Icon(LucideIcons.checkCircle, size: 13, color: colors.accent),
                         const SizedBox(width: 6),
                         Text(
                           AppTranslations.get('record_payment_btn', language),

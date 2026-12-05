@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -65,7 +65,7 @@ class LoanReminderBanner extends StatelessWidget {
               color: colors.accent,
               shape: BoxShape.circle,
             ),
-            child: const Icon(FeatherIcons.alertCircle, size: 18, color: AppPalette.mistWhite),
+            child: const Icon(LucideIcons.alertCircle, size: 18, color: AppPalette.mistWhite),
           ),
           const SizedBox(width: 12),
           Expanded(

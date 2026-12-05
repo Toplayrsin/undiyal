@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -89,7 +89,7 @@ class LoanCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppDimensions.radiusSm),
                     ),
                     child: Icon(
-                      isBorrowed ? FeatherIcons.arrowDownLeft : FeatherIcons.arrowUpRight,
+                      isBorrowed ? LucideIcons.arrowDownLeft : LucideIcons.arrowUpRight,
                       size: 16,
                       color: isBorrowed ? colors.accent : colors.highlight,
                     ),
@@ -227,7 +227,7 @@ class LoanCard extends StatelessWidget {
               height: AppDimensions.minTouchTarget,
               child: ElevatedButton.icon(
                 onPressed: onRecordPayment,
-                icon: const Icon(FeatherIcons.checkCircle, size: 16),
+                icon: const Icon(LucideIcons.checkCircle, size: 16),
                 label: Text(
                   AppTranslations.get('record_payment_btn', language),
                   style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),

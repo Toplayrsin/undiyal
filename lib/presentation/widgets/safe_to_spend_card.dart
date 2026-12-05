@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -44,7 +44,7 @@ class SafeToSpendCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Icon(FeatherIcons.shield, size: 11, color: colors.accent),
+                        Icon(LucideIcons.shield, size: 11, color: colors.accent),
                         const SizedBox(width: 5),
                         Text(
                           AppTranslations.get('runway_eyebrow', language),
@@ -145,7 +145,7 @@ class SafeToSpendCard extends StatelessWidget {
                   child: Column(
                     children: [
                       _GridItem(
-                        icon: FeatherIcons.dollarSign,
+                        icon: LucideIcons.dollarSign,
                         iconColor: colors.textSecondary,
                         label: AppTranslations.get('how_much_i_have', language),
                         value: '₹${CurrencyFormatter.formatNumber(metrics.currentCash.round())}',
@@ -153,13 +153,13 @@ class SafeToSpendCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       _GridItem(
-                        icon: FeatherIcons.home,
+                        icon: LucideIcons.home,
                         iconColor: colors.accent,
                         label: AppTranslations.get('fixed_home_reserve', language),
                         value: '-₹${CurrencyFormatter.formatNumber(metrics.monthlyFixedReserve.round())}',
                         valueColor: colors.textPrimary,
                         onTap: onTapLivingReserve,
-                        trailingIcon: onTapLivingReserve != null ? FeatherIcons.sliders : null,
+                        trailingIcon: onTapLivingReserve != null ? LucideIcons.sliders : null,
                       ),
                     ],
                   ),
@@ -170,7 +170,7 @@ class SafeToSpendCard extends StatelessWidget {
                   child: Column(
                     children: [
                       _GridItem(
-                        icon: FeatherIcons.clock,
+                        icon: LucideIcons.clock,
                         iconColor: colors.secondary,
                         label: AppTranslations.get('committed_debt_due', language),
                         value: '-₹${CurrencyFormatter.formatNumber(metrics.committedDebtDue.round())}',
@@ -178,7 +178,7 @@ class SafeToSpendCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 8),
                       _GridItem(
-                        icon: FeatherIcons.arrowUpRight,
+                        icon: LucideIcons.arrowUpRight,
                         iconColor: colors.accent,
                         label: AppTranslations.get('money_lent_out', language),
                         value: '+₹${CurrencyFormatter.formatNumber(metrics.totalMoneyLentOut.round())}',

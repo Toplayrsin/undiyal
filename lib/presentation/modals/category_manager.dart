@@ -1,30 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/models/category.dart';
 
 final List<Map<String, dynamic>> kCategoryIcons = [
-  {'name': 'tag', 'icon': FeatherIcons.tag},
-  {'name': 'navigation', 'icon': FeatherIcons.navigation},
-  {'name': 'briefcase', 'icon': FeatherIcons.briefcase},
-  {'name': 'droplet', 'icon': FeatherIcons.droplet},
-  {'name': 'tool', 'icon': FeatherIcons.settings},
-  {'name': 'home', 'icon': FeatherIcons.home},
-  {'name': 'users', 'icon': FeatherIcons.users},
-  {'name': 'user', 'icon': FeatherIcons.user},
-  {'name': 'cpu', 'icon': FeatherIcons.cpu},
-  {'name': 'credit-card', 'icon': FeatherIcons.creditCard},
-  {'name': 'coffee', 'icon': FeatherIcons.coffee},
-  {'name': 'shopping-bag', 'icon': FeatherIcons.shoppingBag},
-  {'name': 'gift', 'icon': FeatherIcons.gift},
+  {'name': 'tag', 'icon': LucideIcons.tag},
+  {'name': 'navigation', 'icon': LucideIcons.navigation},
+  {'name': 'briefcase', 'icon': LucideIcons.briefcase},
+  {'name': 'droplet', 'icon': LucideIcons.droplet},
+  {'name': 'tool', 'icon': LucideIcons.settings},
+  {'name': 'home', 'icon': LucideIcons.home},
+  {'name': 'users', 'icon': LucideIcons.users},
+  {'name': 'user', 'icon': LucideIcons.user},
+  {'name': 'cpu', 'icon': LucideIcons.cpu},
+  {'name': 'credit-card', 'icon': LucideIcons.creditCard},
+  {'name': 'coffee', 'icon': LucideIcons.coffee},
+  {'name': 'shopping-bag', 'icon': LucideIcons.shoppingBag},
+  {'name': 'gift', 'icon': LucideIcons.gift},
 ];
 
 IconData getCatIcon(String iconName) {
   for (final item in kCategoryIcons) {
     if (item['name'] == iconName) return item['icon'] as IconData;
   }
-  return FeatherIcons.tag;
+  return LucideIcons.tag;
 }
 
 class CategoryManager extends StatefulWidget {
@@ -175,7 +175,7 @@ class _CategoryManagerState extends State<CategoryManager> {
                       const SizedBox(width: 6),
                       InkWell(
                         onTap: () => widget.onDeleteCategory(_activeTab, cat.id),
-                        child: Icon(FeatherIcons.x, size: 11, color: colors.textMuted),
+                        child: Icon(LucideIcons.x, size: 11, color: colors.textMuted),
                       ),
                     ],
                   ],

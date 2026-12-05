@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_utils.dart';
@@ -62,7 +62,7 @@ class AppHeader extends StatelessWidget {
                           height: 24,
                           fit: BoxFit.contain,
                           errorBuilder: (context, error, stackTrace) => Icon(
-                            FeatherIcons.shield,
+                            LucideIcons.shield,
                             size: 24,
                             color: colors.accent,
                           ),
@@ -100,13 +100,13 @@ class AppHeader extends StatelessWidget {
           Row(
             children: [
               _HeaderIconButton(
-                icon: FeatherIcons.settings,
+                icon: LucideIcons.settings,
                 color: colors.textPrimary,
                 onTap: onOpenSettings,
               ),
               const SizedBox(width: 10),
               _HeaderIconButton(
-                icon: isDark ? FeatherIcons.sun : FeatherIcons.moon,
+                icon: isDark ? LucideIcons.sun : LucideIcons.moon,
                 color: colors.accent,
                 onTap: onToggleTheme,
               ),

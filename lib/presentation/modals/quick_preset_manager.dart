@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/constants/dimensions.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/currency_formatter.dart';
@@ -8,28 +8,28 @@ import '../../data/models/transaction.dart';
 import '../../l10n/app_translations.dart';
 
 final List<Map<String, dynamic>> kPresetIcons = [
-  {'name': 'coffee', 'icon': FeatherIcons.coffee},
-  {'name': 'shopping-cart', 'icon': FeatherIcons.shoppingCart},
-  {'name': 'compass', 'icon': FeatherIcons.compass},
-  {'name': 'briefcase', 'icon': FeatherIcons.briefcase},
-  {'name': 'zap', 'icon': FeatherIcons.zap},
-  {'name': 'smartphone', 'icon': FeatherIcons.smartphone},
-  {'name': 'shield', 'icon': FeatherIcons.shield},
-  {'name': 'hard-drive', 'icon': FeatherIcons.hardDrive},
-  {'name': 'tag', 'icon': FeatherIcons.tag},
-  {'name': 'home', 'icon': FeatherIcons.home},
-  {'name': 'gift', 'icon': FeatherIcons.gift},
-  {'name': 'tool', 'icon': FeatherIcons.settings},
-  {'name': 'phone', 'icon': FeatherIcons.phone},
-  {'name': 'wifi', 'icon': FeatherIcons.wifi},
-  {'name': 'users', 'icon': FeatherIcons.users},
+  {'name': 'coffee', 'icon': LucideIcons.coffee},
+  {'name': 'shopping-cart', 'icon': LucideIcons.shoppingCart},
+  {'name': 'compass', 'icon': LucideIcons.compass},
+  {'name': 'briefcase', 'icon': LucideIcons.briefcase},
+  {'name': 'zap', 'icon': LucideIcons.zap},
+  {'name': 'smartphone', 'icon': LucideIcons.smartphone},
+  {'name': 'shield', 'icon': LucideIcons.shield},
+  {'name': 'hard-drive', 'icon': LucideIcons.hardDrive},
+  {'name': 'tag', 'icon': LucideIcons.tag},
+  {'name': 'home', 'icon': LucideIcons.home},
+  {'name': 'gift', 'icon': LucideIcons.gift},
+  {'name': 'tool', 'icon': LucideIcons.settings},
+  {'name': 'phone', 'icon': LucideIcons.phone},
+  {'name': 'wifi', 'icon': LucideIcons.wifi},
+  {'name': 'users', 'icon': LucideIcons.users},
 ];
 
 IconData getPresetIcon(String iconName) {
   for (final item in kPresetIcons) {
     if (item['name'] == iconName) return item['icon'] as IconData;
   }
-  return FeatherIcons.coffee;
+  return LucideIcons.coffee;
 }
 
 class QuickPresetManager extends StatefulWidget {
@@ -202,7 +202,7 @@ class _QuickPresetManagerState extends State<QuickPresetManager> {
                       width: 36,
                       height: 36,
                       alignment: Alignment.center,
-                      child: const Icon(FeatherIcons.trash2, size: 14, color: AppPalette.destructive),
+                      child: const Icon(LucideIcons.trash2, size: 14, color: AppPalette.destructive),
                     ),
                   ),
                 ],
@@ -396,7 +396,7 @@ class _QuickPresetManagerState extends State<QuickPresetManager> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(FeatherIcons.plus, size: 14, color: colors.isDark ? colors.background : Colors.white),
+                        Icon(LucideIcons.plus, size: 14, color: colors.isDark ? colors.background : Colors.white),
                         const SizedBox(width: 6),
                         Text(
                           AppTranslations.get('add_preset_btn', lang),

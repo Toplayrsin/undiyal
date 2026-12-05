@@ -23,8 +23,6 @@ dependencies:
   path_provider: ^2.1.3
 
   # Vector Icons (Feather only - zero emojis)
-  flutter_feather_icons: ^2.0.0+1
-
   # Silent 12:00 AM Local Notifications
   flutter_local_notifications: ^17.2.2
   timezone: ^0.9.4
@@ -32,6 +30,7 @@ dependencies:
   # File Backup Export & Import
   file_picker: ^8.0.5
   share_plus: ^9.0.0
+  lucide_icons_flutter: ^4.0.5
 
 dev_dependencies:
   flutter_test:
